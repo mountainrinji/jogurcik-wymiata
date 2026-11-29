@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jogurcik Wymiata — sklep</title>
+  <style>
+    :root {
+      --pen: #2b3a9e;
+      --pen-light: #5a68c9;
+      --red-pen: #d6334a;
+      --paper: #fdfcf7;
+      --grid: #c9d9ec;
+      --margin: #f2a3ad;
+      --marker: #fff6a8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #3b3026;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: "Chalkboard SE", "Marker Felt", "Comic Sans MS", cursive;
+      color: var(--pen);
+    }
+
+    .page {
+      width: min(1100px, 100%);
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px 10px 10px 4px;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 22px 22px;
+      box-shadow: 0 18px 40px #0009, inset 0 0 60px #e8dfc855;
+      transform: rotate(0.4deg);
+      padding: 26px 40px 24px 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 72px;
+      width: 2px;
+      background: var(--margin);
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    h1 {
+      font-size: 3.4rem;
+      line-height: 1;
+      transform: rotate(-2deg);
+    }
+
+    h1 svg {
+      display: block;
+      width: 100%;
+      height: 14px;
+    }
+
+    .wallet {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      font-size: 1.2rem;
+      transform: rotate(1.5deg);
+    }
+
+    .wallet .big {
+      font-size: 2rem;
+      background: var(--marker);
+      padding: 0 8px;
+    }
+
+    .wallet .now { font-size: 1rem; color: var(--pen-light); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px 22px;
+      flex: 1;
+    }
+
+    .item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      grid-template-rows: auto auto 1fr;
+      column-gap: 12px;
+      align-items: start;
+      padding: 10px 14px 12px;
+      border: 3px solid var(--pen);
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      background: var(--paper);
+    }
+
+    .item:nth-child(odd) { transform: rotate(-0.8deg); }
+    .item:nth-child(even) { transform: rotate(0.7deg); }
+
+    .item svg {
+      grid-row: 1 / 4;
+      width: 72px;
+      height: 72px;
+      overflow: visible;
+    }
+
+    .item h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .item .effect {
+      font-size: 1rem;
+      color: var(--red-pen);
+    }
+
+    .item .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      align-self: end;
+      gap: 8px;
+    }
+
+    .price { font-size: 1.1rem; white-space: nowrap; }
+
+    .buy, .item .row { white-space: nowrap; }
+
+    .buy {
+      font: inherit;
+      font-size: 1.05rem;
+      color: var(--pen);
+      background: transparent;
+      border: 2.5px solid var(--pen);
+      padding: 1px 12px 3px;
+      cursor: pointer;
+      border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+    }
+
+    .buy:hover { background: var(--marker); }
+
+    .item.too-expensive { opacity: 0.55; }
+
+    .item.too-expensive::after {
+      content: "za mało jogurcików";
+      position: absolute;
+      right: 10px;
+      top: -12px;
+      font-size: 0.9rem;
+      color: var(--red-pen);
+      background: var(--paper);
+      padding: 0 6px;
+      transform: rotate(3deg);
+    }
+
+    .item.too-expensive .buy {
+      text-decoration: line-through;
+      text-decoration-color: var(--red-pen);
+      text-decoration-thickness: 2px;
+      cursor: not-allowed;
+    }
+
+    .item.owned {
+      background: var(--marker);
+    }
+
+    .item.owned .buy { border-style: dashed; cursor: default; }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer .hint {
+      font-size: 1rem;
+      color: var(--pen-light);
+    }
+
+    .next {
+      font: inherit;
+      font-size: 2rem;
+      color: var(--pen);
+      background: transparent;
+      border: 4px solid var(--pen);
+      padding: 2px 28px 6px;
+      cursor: pointer;
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      transform: rotate(-1.5deg);
+    }
+
+    .next:hover { background: var(--marker); }
+
+    .pen {
+      fill: none;
+      stroke: var(--pen);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pen-thin { stroke-width: 2; }
+    .red { stroke: var(--red-pen); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>
+        Sklep
+        <svg viewBox="0 0 200 14" preserveAspectRatio="none">
+          <path class="pen red" d="M2 8 C 50 3, 110 13, 198 6" />
+        </svg>
+      </h1>
+      <div class="wallet">
+        <span>kupuje: <b>GRACZ</b></span>
+        <span class="big">jogurciki: 4</span>
+        <span class="now">teraz masz: lepszy miecz</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 1. Miecz -->
+      <div class="item">
+        <svg viewBox="0 0 72 72">
+          <path class="pen" d="M14 58 L50 18 L56 14 L54 22 L18 62 Z" />
+          <path class="pen" d="M12 48 L26 62" />
+          <path class="pen" d="M10 64 L16 58" />
+        </svg>
+        <h2>Miecz</h2>
+        <span class="effect">zabiera ¼ serduszka</span>
+        <div class="row">
+          <span class="price">1 jogurcik</span>
+          <button class="buy">kup</button>
+        </div>
+      </div>
+
+      <!-- 2. Lepszy miecz -->
+      <div class="item owned">
+        <svg viewBox="0 0 72 72">
+          <path class="pen" d="M14 58 L52 14 L60 10 L58 18 L18 62 Z" />
+          <path class="pen" d="M10 46 L28 64" />
+          <path class="pen" d="M8 66 L15 59" />
+          <path class="pen pen-thin red" d="M60 26 l0 8 M56 30 l8 0 M40 6 l0 6 M37 9 l6 0" />
+        </svg>
+        <h2>Lepszy miecz</h2>
+        <span class="effect">zabiera ½ serduszka</span>
+        <div class="row">
+          <span class="price">2 jogurciki</span>
+          <button class="buy">kupione ✓</button>
+        </div>
+      </div>
+
+      <!-- 3. Łuk -->
+      <div class="item too-expensive">
+        <svg viewBox="0 0 72 72">
+          <path class="pen" d="M20 8 Q 62 36 20 64" />
+          <path class="pen pen-thin" d="M20 8 L20 64" />
+          <path class="pen pen-thin" d="M10 36 L62 36 M56 31 L63 36 L56 41 M10 36 l-4 -5 M10 36 l-4 5" />
+        </svg>
+        <h2>Łuk</h2>
+        <span class="effect">zabiera 1½ serduszka</span>
+        <div class="row">
+          <span class="price">5 jogurcików</span>
+          <button class="buy">kup</button>
+        </div>
+      </div>
+
+      <!-- 4. Tarcza -->
+      <div class="item">
+        <svg viewBox="0 0 72 72">
+          <path class="pen" d="M36 8 L60 16 Q 60 48 36 64 Q 12 48 12 16 Z" />
+          <path class="pen pen-thin" d="M36 18 L36 54 M22 30 L50 30" />
+        </svg>
+        <h2>Tarcza</h2>
+        <span class="effect">blokuje 1 cios</span>
+        <div class="row">
+          <span class="price">3 jogurciki</span>
+          <button class="buy">kup</button>
+        </div>
+      </div>
+
+      <!-- 5. Extra serduszko -->
+      <div class="item">
+        <svg viewBox="0 0 72 72">
+          <path class="pen" d="M36 60 L12 34 C 2 22 16 6 30 16 L36 22 L42 16 C 56 6 70 22 60 34 Z" />
+          <path class="pen red" d="M36 28 l0 18 M27 37 l18 0" />
+        </svg>
+        <h2>Extra serduszko</h2>
+        <span class="effect">+1 serduszko życia</span>
+        <div class="row">
+          <span class="price">4 jogurciki</span>
+          <button class="buy">kup</button>
+        </div>
+      </div>
+
+      <!-- 6. Super skok -->
+      <div class="item">
+        <svg viewBox="0 0 72 72">
+          <path class="pen" d="M20 64 L52 64 M24 64 l8 -6 l-8 -6 l8 -6 l-8 -6 l8 -6" />
+          <path class="pen red" d="M50 46 L50 8 M42 16 L50 8 L58 16" />
+        </svg>
+        <h2>Super skok</h2>
+        <span class="effect">skaczesz wyżej i dalej</span>
+        <div class="row">
+          <span class="price">2 jogurciki</span>
+          <button class="buy">kup</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span class="hint">sklep jest po każdym poziomie · komputer kupuje sam</span>
+      <button class="next">dalej →</button>
+    </footer>
+  </div>
+</body>
+</html>

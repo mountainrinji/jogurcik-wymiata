@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jogurcik Wymiata</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Splash: 5 seconds, click or any key skips -->
+  <div id="splash" class="screen splash">
+    <img src="assets/splash.jpg" alt="Jogurcik Wymiata" />
+    <div class="skip">kliknij, żeby pominąć</div>
+  </div>
+
+  <!-- Menu -->
+  <div id="menu" class="screen hidden">
+    <div class="page margin">
+      <div class="menu-timer">00:45</div>
+
+      <h1 class="menu-title">
+        Jogurcik
+        <span class="line2">Wymiata!</span>
+        <svg viewBox="0 0 400 18" preserveAspectRatio="none">
+          <path class="pen red" d="M2 10 C 80 4, 160 16, 240 8 S 360 6, 398 12" />
+          <path class="pen pen-thin red" d="M30 15 C 120 10, 220 17, 380 12" />
+        </svg>
+      </h1>
+
+      <div class="menu-note">zbieraj jogurciki · nie spadnij · <b>walcz na górze</b></div>
+
+      <div class="menu-buttons">
+        <button class="btn" data-action="play-cpu"><span class="arrow">→</span>GRAJ</button>
+        <button class="btn" data-action="play-2p">2 GRACZY</button>
+        <button class="btn" data-action="howto">jak grać?</button>
+      </div>
+
+      <div class="menu-drawing">
+        <svg viewBox="0 0 600 440">
+          <path class="pen" d="M0 420 C 120 412, 260 424, 380 416 S 540 412, 600 418" />
+
+          <path class="pen" d="M60 392 l38 1 l-1 13 l-37 -1 z" />
+          <path class="pen" d="M135 330 l38 -1 l1 13 l-38 1 z" />
+          <path class="pen" d="M212 272 l37 1 l0 13 l-38 -1 z" />
+          <path class="pen" d="M280 205 l38 0 l-1 13 l-37 0 z" />
+          <path class="pen" d="M352 142 l40 1 l-1 13 l-39 -1 z" />
+          <path class="pen" d="M425 210 l37 -1 l1 13 l-38 1 z" />
+          <path class="pen" d="M495 275 l38 1 l-1 13 l-37 -1 z" />
+          <path class="pen" d="M560 338 l36 0 l0 13 l-36 0 z" />
+
+          <g class="pen pen-thin">
+            <path d="M72 390 l0 -26 q0 -6 4 -8 l0 -6 l6 0 l0 6 q4 2 4 8 l0 26" />
+            <path d="M224 270 l0 -26 q0 -6 4 -8 l0 -6 l6 0 l0 6 q4 2 4 8 l0 26" />
+            <path d="M507 273 l0 -26 q0 -6 4 -8 l0 -6 l6 0 l0 6 q4 2 4 8 l0 26" />
+          </g>
+          <text class="label" x="92" y="380">1L</text>
+          <text class="label" x="244" y="260">1L</text>
+          <text class="label" x="484" y="262">1L</text>
+
+          <g class="pen">
+            <circle cx="178" cy="262" r="9" />
+            <path d="M178 271 l0 24 M178 280 l-12 -10 M178 280 l13 -8 M178 295 l-11 14 M178 295 l12 10" />
+          </g>
+          <path class="pen pen-thin" d="M150 300 q12 -20 22 -30" stroke-dasharray="4 5" />
+          <g class="heart-ink">
+            <path d="M162 240 c-4 -6 -12 -2 -8 4 l8 7 l8 -7 c4 -6 -4 -10 -8 -4 z" />
+            <path d="M180 238 c-4 -6 -12 -2 -8 4 l8 7 l8 -7 c4 -6 -4 -10 -8 -4 z" />
+            <path d="M198 240 c-4 -6 -12 -2 -8 4 l8 7 l8 -7 c4 -6 -4 -10 -8 -4 z" />
+          </g>
+
+          <g class="pen red">
+            <circle cx="510" cy="362" r="9" />
+            <path d="M510 371 l0 26 M510 380 l-12 8 M510 380 l12 8 M510 397 l-10 20 M510 397 l10 20" />
+          </g>
+          <g style="fill: var(--red-pen)">
+            <path d="M494 340 c-4 -6 -12 -2 -8 4 l8 7 l8 -7 c4 -6 -4 -10 -8 -4 z" />
+            <path d="M512 338 c-4 -6 -12 -2 -8 4 l8 7 l8 -7 c4 -6 -4 -10 -8 -4 z" />
+            <path d="M530 340 c-4 -6 -12 -2 -8 4 l8 7 l8 -7 c4 -6 -4 -10 -8 -4 z" />
+          </g>
+
+          <path class="pen pen-thin red" d="M120 350 l0 40 m-6 -8 l6 9 l6 -9" />
+          <text class="label" x="96" y="345" style="fill: var(--red-pen)">−1</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div id="howto" class="screen hidden">
+    <div class="page margin howto">
+      <h1>Jak grać?</h1>
+      <ul>
+        <li>Skacz po schodkach i zbieraj jogurciki 1L. Masz 45 sekund na rundę.</li>
+        <li>Między schodkami są dziury. Jak spadniesz na ziemię, tracisz 1 jogurcik (z najniższego schodka można zejść bez kary).</li>
+        <li>Ze szczytu możesz zejść na stronę przeciwnika i zabrać jego jogurciki.</li>
+        <li>Na start bijesz piąstkami (1/24 paska zdrowia). Po każdej rundzie jest sklep.</li>
+        <li>Pusty pasek zdrowia = tracisz serce i runda się kończy. Kto straci 3 serca, przegrywa.</li>
+      </ul>
+      <div class="keys">
+        <div>
+          <b>GRACZ (lewy) · w trybie 2 graczy</b>
+          <span><kbd>W</kbd> skok · <kbd>A</kbd><kbd>D</kbd> chodzenie · <kbd>S</kbd> zeskok</span>
+          <span><kbd>1</kbd> celuj w górę · <kbd>2</kbd> celuj w dół</span>
+          <span><kbd>Lewy Shift</kbd> atak / strzał</span>
+        </div>
+        <div class="p2">
+          <b>GRACZ 2 (prawy) · i gra z komputerem</b>
+          <span><kbd>↑</kbd> skok · <kbd>←</kbd><kbd>→</kbd> chodzenie · <kbd>↓</kbd> zeskok</span>
+          <span><kbd>;</kbd> celuj w górę · <kbd>.</kbd> celuj w dół</span>
+          <span><kbd>Spacja</kbd> atak / strzał</span>
+        </div>
+      </div>
+      <button class="btn" data-action="menu">← wróć</button>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <div id="game" class="screen hidden">
+    <div class="page">
+      <canvas id="canvas"></canvas>
+      <div class="hud">
+        <div class="hud-side" id="hud-p1"></div>
+        <div class="hud-center">
+          <span class="hud-timer" id="hud-timer">00:45</span>
+          <span class="hud-level" id="hud-level"></span>
+        </div>
+        <div class="hud-side right p2" id="hud-p2"></div>
+      </div>
+      <div class="banner hidden" id="banner"></div>
+    </div>
+    <div class="game-hint">Esc — wyjście do menu</div>
+  </div>
+
+  <!-- Shop -->
+  <div id="shop" class="screen hidden">
+    <div class="page margin shop">
+      <header>
+        <h1>
+          Sklep
+          <svg viewBox="0 0 200 14" preserveAspectRatio="none">
+            <path class="pen red" d="M2 8 C 50 3, 110 13, 198 6" />
+          </svg>
+        </h1>
+        <div class="wallet" id="wallet"></div>
+      </header>
+      <div class="shop-grid" id="shop-grid"></div>
+      <footer>
+        <span class="hint" id="shop-hint"></span>
+        <button class="btn" data-action="shop-next">dalej →</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div id="over" class="screen hidden">
+    <div class="page margin over">
+      <h1 id="over-title"></h1>
+      <p id="over-text"></p>
+      <div class="buttons">
+        <button class="btn" data-action="again">jeszcze raz</button>
+        <button class="btn" data-action="menu">menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

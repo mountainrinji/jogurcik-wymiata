@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jogurcik Wymiata — poziom 1</title>
+  <style>
+    :root {
+      --pen: #2b3a9e;
+      --pen-light: #5a68c9;
+      --red-pen: #d6334a;
+      --paper: #fdfcf7;
+      --grid: #c9d9ec;
+      --margin: #f2a3ad;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #3b3026;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      font-family: "Chalkboard SE", "Marker Felt", "Comic Sans MS", cursive;
+      color: var(--pen);
+    }
+
+    .page {
+      width: min(1100px, 100%);
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px 10px 10px 4px;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 22px 22px;
+      box-shadow: 0 18px 40px #0009, inset 0 0 60px #e8dfc855;
+    }
+
+    .page svg.scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .pen {
+      fill: none;
+      stroke: var(--pen);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pen-thin { stroke-width: 2; }
+    .red { stroke: var(--red-pen); }
+    .ink { fill: var(--pen); }
+    .ink-red { fill: var(--red-pen); }
+
+    .hand {
+      font-family: "Chalkboard SE", "Marker Felt", "Comic Sans MS", cursive;
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      inset: 14px 22px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 1.15rem;
+    }
+
+    .side.right { align-items: flex-end; text-align: right; }
+
+    .who {
+      font-size: 1.3rem;
+      border-bottom: 3px solid currentColor;
+      border-radius: 0 0 40% 10% / 0 0 8px 4px;
+      padding: 0 4px;
+      margin-bottom: 2px;
+    }
+
+    .who.p2 { color: var(--red-pen); }
+
+    .hearts { font-size: 1.4rem; letter-spacing: 2px; }
+
+    .box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2.5px solid var(--pen);
+      padding: 2px 10px 3px;
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      background: var(--paper);
+    }
+
+    .box small { color: var(--red-pen); font-size: 0.9rem; }
+
+    .fist { width: 22px; height: 22px; }
+
+    .center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .timer {
+      font-size: 2.6rem;
+      color: var(--pen-light);
+      line-height: 1;
+      transform: rotate(-2deg);
+    }
+
+    .level {
+      font-size: 1.05rem;
+      transform: rotate(1deg);
+    }
+
+    /* Under the page */
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      color: #e8dcc8;
+      font-size: 0.95rem;
+    }
+
+    .controls button {
+      font: inherit;
+      font-size: 1.1rem;
+      color: var(--pen);
+      background: var(--paper);
+      border: 3px solid var(--pen);
+      padding: 6px 18px 8px;
+      cursor: pointer;
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      transform: rotate(-1deg);
+    }
+
+    .controls button:hover { background: #fff6a8; }
+
+    .keys {
+      display: flex;
+      gap: 16px;
+      width: min(1100px, 100%);
+    }
+
+    .keys-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 22px 22px;
+      border-radius: 4px;
+    }
+
+    .keys-card.p2 { text-align: right; color: var(--red-pen); }
+    .keys-card.p2 kbd { border-color: var(--red-pen); color: var(--red-pen); }
+
+    kbd {
+      display: inline-block;
+      min-width: 26px;
+      text-align: center;
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--pen);
+      border: 2px solid var(--pen);
+      border-radius: 6px 3px 7px 4px;
+      padding: 1px 6px;
+      margin-right: 3px;
+      background: var(--paper);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <svg class="scene" id="scene" viewBox="0 0 1600 900" preserveAspectRatio="none"></svg>
+
+    <div class="hud">
+      <div class="side">
+        <span class="who">GRACZ</span>
+        <span class="hearts">♥♥♥</span>
+        <span class="box">jogurciki: 0</span>
+        <span class="box"><svg class="fist" viewBox="0 0 24 24"><path class="pen pen-thin" d="M5 10 q0 -4 4 -4 l8 0 q3 0 3 3 l0 6 q0 5 -6 5 l-4 0 q-5 0 -5 -5 z M9 6 l0 5 M13 6 l0 5 M17 6 l0 5" /></svg> piąstki <small>−⅛ ♥</small></span>
+      </div>
+      <div class="center">
+        <span class="timer">00:15</span>
+        <span class="level">poziom 1 · 2 jogurciki</span>
+      </div>
+      <div class="side right">
+        <span class="who p2">KOMPUTER</span>
+        <span class="hearts">♥♥♥</span>
+        <span class="box">jogurciki: 0</span>
+        <span class="box"><svg class="fist" viewBox="0 0 24 24"><path class="pen pen-thin red" d="M5 10 q0 -4 4 -4 l8 0 q3 0 3 3 l0 6 q0 5 -6 5 l-4 0 q-5 0 -5 -5 z M9 6 l0 5 M13 6 l0 5 M17 6 l0 5" /></svg> piąstki <small>−⅛ ♥</small></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="reroll">losuj nową planszę</button>
+    <span>Każda plansza ma inne odległości między schodkami.</span>
+  </div>
+
+  <div class="keys">
+    <div class="keys-card">
+      <b>GRACZ (lewy)</b>
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ruch</span>
+      <span><kbd>1</kbd> celuj w górę · <kbd>2</kbd> celuj w dół</span>
+      <span><kbd>Lewy Shift</kbd> atak / strzał</span>
+    </div>
+    <div class="keys-card p2">
+      <b>GRACZ 2 (prawy)</b>
+      <span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> ruch</span>
+      <span><kbd>;</kbd> celuj w górę · <kbd>.</kbd> celuj w dół</span>
+      <span><kbd>Spacja</kbd> atak / strzał</span>
+    </div>
+  </div>
+
+  <script>
+    // Scene coordinates: 1600 x 900.
+    const W = 1600;
+    const GROUND_Y = 800;
+    const PEAK_X = 800;
+    const PLATFORM_W = 70;
+    const PLATFORM_H = 22;
+    const STEPS = 4; // yogurt, empty, yogurt, empty — then the peak
+
+    const NS = "http://www.w3.org/2000/svg";
+    const scene = document.getElementById("scene");
+
+    const rand = (min, max) => min + Math.random() * (max - min);
+    const j = (n = 2.5) => rand(-n, n);
+
+    function el(tag, attrs, parent = scene) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      parent.appendChild(node);
+      return node;
+    }
+
+    // Split `total` into `n` random parts, each at least `min`.
+    function randomParts(total, n, min) {
+      const weights = Array.from({ length: n }, () => rand(0.6, 1.4));
+      const sum = weights.reduce((a, b) => a + b, 0);
+      const free = total - min * n;
+      return weights.map(w => min + (w / sum) * free);
+    }
+
+    function generateLeftSide() {
+      const startX = rand(130, 190);
+      const startY = rand(700, 730);
+      const peakY = rand(250, 300);
+
+      // Edge-to-edge gap is at least ~45px, so you can fall through.
+      const dxs = randomParts(PEAK_X - startX, STEPS, PLATFORM_W + 45);
+      const dys = randomParts(startY - peakY, STEPS, 70);
+
+      const steps = [];
+      let x = startX;
+      let y = startY;
+      for (let i = 0; i < STEPS; i++) {
+        steps.push({ x, y, yogurt: i % 2 === 0 });
+        x += dxs[i];
+        y -= dys[i];
+      }
+      return { steps, peak: { x: PEAK_X, y: peakY, yogurt: false } };
+    }
+
+    function wobblyRect(cx, cy, w, h) {
+      const x = cx - w / 2;
+      const y = cy - h / 2;
+      return `M${x + j()} ${y + j()} L${x + w + j()} ${y + j()} L${x + w + j()} ${y + h + j()} L${x + j()} ${y + h + j()} Z`;
+    }
+
+    function drawPlatform(p) {
+      el("path", { class: "pen", d: wobblyRect(p.x, p.y, PLATFORM_W, PLATFORM_H) });
+      // hatching, like shading with a pen
+      const g = el("g", { class: "pen pen-thin", opacity: 0.45 });
+      for (let k = 10; k < PLATFORM_W; k += 12) {
+        const x = p.x - PLATFORM_W / 2 + k;
+        el("path", { d: `M${x} ${p.y + PLATFORM_H / 2 - 2} l8 ${-PLATFORM_H + 4}` }, g);
+      }
+      if (p.yogurt) drawYogurt(p.x, p.y - PLATFORM_H / 2 - 2);
+    }
+
+    function drawYogurt(x, bottom) {
+      const g = el("g", { class: "pen pen-thin" });
+      el("path", {
+        d: `M${x - 10} ${bottom} l${j(1)} -42 q0 -9 6 -12 l0 -9 l8 0 l0 9 q6 3 6 12 l${j(1)} 42 z`,
+      }, g);
+      const t = el("text", { x: x + 16, y: bottom - 22, class: "ink hand", "font-size": 18 });
+      t.textContent = "1L";
+    }
+
+    function drawGap(a, b) {
+      const [l, r] = a.x < b.x ? [a, b] : [b, a];
+      const y = Math.max(a.y, b.y) + 30;
+      el("path", {
+        class: "pen pen-thin red",
+        d: `M${l.x + PLATFORM_W / 2 + 4} ${y} L${r.x - PLATFORM_W / 2 - 4} ${y + j(3)}`,
+        "stroke-dasharray": "6 7",
+        opacity: 0.7,
+      });
+    }
+
+    function drawGround() {
+      let d = `M0 ${GROUND_Y}`;
+      for (let x = 80; x <= W; x += 80) d += ` L${x} ${GROUND_Y + j(5)}`;
+      el("path", { class: "pen", d });
+      // tufts of grass
+      const g = el("g", { class: "pen pen-thin", opacity: 0.6 });
+      for (let x = 40; x < W; x += rand(60, 120)) {
+        el("path", { d: `M${x} ${GROUND_Y + 2} l4 -12 M${x + 6} ${GROUND_Y + 2} l2 -16 M${x + 12} ${GROUND_Y + 2} l-2 -11` }, g);
+      }
+    }
+
+    function drawStickFigure(x, feetY, color) {
+      const g = el("g", { class: "pen", style: `stroke: ${color}` });
+      const head = feetY - 78;
+      el("circle", { cx: x, cy: head, r: 12 }, g);
+      el("path", {
+        d: `M${x} ${head + 12} L${x} ${feetY - 30}
+            M${x} ${head + 26} L${x - 16} ${head + 40}
+            M${x} ${head + 26} L${x + 16} ${head + 38}
+            M${x} ${feetY - 30} L${x - 13} ${feetY}
+            M${x} ${feetY - 30} L${x + 13} ${feetY}`,
+      }, g);
+    }
+
+    function render() {
+      scene.innerHTML = "";
+      drawGround();
+
+      const { steps, peak } = generateLeftSide();
+      const mirrored = steps.map(s => ({ ...s, x: W - s.x })).reverse();
+      const all = [...steps, peak, ...mirrored];
+
+      all.forEach(drawPlatform);
+      for (let i = 0; i < all.length - 1; i++) drawGap(all[i], all[i + 1]);
+
+      drawStickFigure(60, GROUND_Y, "var(--pen)");
+      drawStickFigure(W - 60, GROUND_Y, "var(--red-pen)");
+    }
+
+    document.getElementById("reroll").addEventListener("click", render);
+    render();
+  </script>
+</body>
+</html>
