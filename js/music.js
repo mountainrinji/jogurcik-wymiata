@@ -56,17 +56,26 @@ const music = {
   muted: localStorage.getItem("jw-muted") === "1",
   timer: null,
 
+  // Browsers may keep the audio suspended until the first click or key press;
+  // in that case the music begins as soon as it's allowed.
   start() {
-    if (this.playing || this.muted) return;
+    if (this.muted) return;
     if (!this.ctx) {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.12;
       this.master.connect(this.ctx.destination);
+      this.begun = false;
+      this.ctx.addEventListener("statechange", () => this.beginIfAllowed());
     }
-    this.ctx.resume();
+    this.ctx.resume().catch(() => {});
     this.playing = true;
+    this.beginIfAllowed();
+  },
 
+  beginIfAllowed() {
+    if (!this.playing || this.begun || this.ctx.state !== "running") return;
+    this.begun = true;
     let t = this.ctx.currentTime + 0.1;
     t = this.playBars(INTRO, t, { transpose: 0, octave: 0, lead: "square", volume: 0.45, doubled: true }, 0);
     this.schedulePass(0, t);
@@ -74,6 +83,7 @@ const music = {
 
   stop() {
     this.playing = false;
+    this.begun = false;
     clearTimeout(this.timer);
     if (this.ctx) this.ctx.suspend();
   },
@@ -155,10 +165,11 @@ const music = {
 
 function updateMusicButton() {
   const btn = document.getElementById("music-toggle");
-  if (btn) btn.textContent = music.muted ? "♪ muzyka: wył (M)" : "♪ muzyka: wł (M)";
+  if (btn) btn.textContent = t(music.muted ? "music.off" : "music.on");
 }
 
-// Browsers only allow sound after the first click or key press.
+music.start();
+
 function startMusicOnFirstGesture() {
   music.start();
   window.removeEventListener("pointerdown", startMusicOnFirstGesture);

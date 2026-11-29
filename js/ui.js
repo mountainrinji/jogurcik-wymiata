@@ -38,15 +38,15 @@ let lastHud = { p1: "", p2: "" };
 function renderHudSide(el, player, key) {
   const w = player.weaponInfo;
   const extras = [];
-  if (player.shield) extras.push("tarcza: ciosy −1/4");
-  if (player.superJump) extras.push("super skok");
+  if (player.shield) extras.push(t("hud.shield"));
+  if (player.superJump) extras.push(t("hud.superJump"));
 
   const html = `
     <span class="hud-who">${player.name}</span>
     <span class="hud-hearts">${livesHtml(player)}</span>
     ${healthBarHtml(player)}
-    <span class="hud-box">jogurciki: ${player.yogurts}</span>
-    <span class="hud-box">${iconSvg(player.weapon)} ${w.name} <small>−${w.damageLabel} paska</small></span>
+    <span class="hud-box">${t("hud.yogurts", player.yogurts)}</span>
+    <span class="hud-box">${iconSvg(player.weapon)} ${t(`weapon.${player.weapon}`)} <small>${t("hud.damage", w.damageLabel)}</small></span>
     ${extras.length ? `<span class="hud-extras">${extras.join(" · ")}</span>` : ""}
   `;
   if (html !== lastHud[key]) {
@@ -65,7 +65,7 @@ function renderHud(game) {
   timer.classList.toggle("hurry", t <= 5);
 
   const n = game.level.yogurtsPerSide;
-  document.getElementById("hud-level").textContent = `poziom ${game.level.number} · ${n} ${yogurtWord(n)}`;
+  document.getElementById("hud-level").textContent = t("hud.level", game.level.number, n);
 }
 
 function showBanner(text, small = "") {
@@ -114,9 +114,9 @@ function renderShop(player, hint) {
   const wallet = document.getElementById("wallet");
   wallet.className = `wallet ${player.side > 0 ? "p2" : ""}`;
   wallet.innerHTML = `
-    <span>kupuje: <b>${player.name}</b></span>
-    <span class="big">jogurciki: ${player.yogurts}</span>
-    <span class="now">teraz masz: ${player.weaponInfo.name}</span>
+    <span>${t("shop.buyer", player.name)}</span>
+    <span class="big">${t("hud.yogurts", player.yogurts)}</span>
+    <span class="now">${t("shop.holding", t(`weapon.${player.weapon}`))}</span>
   `;
 
   const grid = document.getElementById("shop-grid");
@@ -128,19 +128,20 @@ function renderShop(player, hint) {
     card.className = "item";
     if (reason === "owned" || reason === "equipped") card.classList.add("owned");
     if (reason === "money") card.classList.add("too-expensive");
+    card.dataset.poor = t("shop.poor");
 
-    let label = "kup";
-    if (reason === "owned") label = "masz ✓";
-    if (reason === "equipped") label = "w ręce ✓";
-    if (reason === "max") label = "max";
-    if (swappable) label = "weź do ręki";
+    let label = t("shop.buy");
+    if (reason === "owned") label = t("shop.owned");
+    if (reason === "equipped") label = t("shop.equipped");
+    if (reason === "max") label = t("shop.max");
+    if (swappable) label = t("shop.swap");
 
-    const price = swappable || reason === "equipped" ? "kupione" : `${item.price} ${yogurtWord(item.price)}`;
+    const price = swappable || reason === "equipped" ? t("shop.bought") : `${item.price} ${yogurtWord(item.price)}`;
 
     card.innerHTML = `
       ${iconSvg(item.icon)}
-      <h2>${item.name}</h2>
-      <span class="effect">${item.effect}</span>
+      <h2>${t(`item.${item.id}`)}</h2>
+      <span class="effect">${t(`effect.${item.id}`)}</span>
       <div class="row">
         <span class="price">${price}</span>
         <button class="buy" ${reason ? "disabled" : ""}>${label}</button>
@@ -163,13 +164,13 @@ function aiShop(player) {
   for (const id of order) {
     const item = SHOP_ITEMS.find((i) => i.id === id);
     if (rank[id] > rank[player.weapon] && buyItem(player, item)) {
-      bought.push(item.name.toLowerCase());
+      bought.push(t(`item.${id}`).toLowerCase());
       break;
     }
   }
   for (const id of ["superJump", "heart", "shield"]) {
     const item = SHOP_ITEMS.find((i) => i.id === id);
-    if (player.yogurts - item.price >= 1 && buyItem(player, item)) bought.push(item.name.toLowerCase());
+    if (player.yogurts - item.price >= 1 && buyItem(player, item)) bought.push(t(`item.${id}`).toLowerCase());
   }
   return bought;
 }

@@ -37,20 +37,21 @@ const COLORS = {
 
 const FONT = '"Chalkboard SE", "Marker Felt", "Comic Sans MS", cursive';
 
+// Names and descriptions live in i18n.js ("weapon.<id>", "item.<id>", "effect.<id>").
 const WEAPONS = {
-  fists:    { name: "piąstki",      damage: 1,  range: 55, cooldown: 0.35, damageLabel: "1/24" },
-  sword:    { name: "miecz",        damage: 2,  range: 75, cooldown: 0.4,  damageLabel: "1/12" },
-  bigSword: { name: "lepszy miecz", damage: 4,  range: 85, cooldown: 0.45, damageLabel: "1/6" },
-  bow:      { name: "łuk",          damage: 6,  ranged: true, cooldown: 1.1, damageLabel: "1/4" },
+  fists:    { damage: 1, range: 55, cooldown: 0.35, damageLabel: "1/24" },
+  sword:    { damage: 2, range: 75, cooldown: 0.4,  damageLabel: "1/12" },
+  bigSword: { damage: 4, range: 85, cooldown: 0.45, damageLabel: "1/6" },
+  bow:      { damage: 6, ranged: true, cooldown: 1.1, damageLabel: "1/4" },
 };
 
 const SHOP_ITEMS = [
-  { id: "sword",     name: "Miecz",           price: 1, effect: "zabiera 1/12 paska",     icon: "sword" },
-  { id: "bigSword",  name: "Lepszy miecz",    price: 2, effect: "zabiera 1/6 paska",      icon: "bigSword" },
-  { id: "bow",       name: "Łuk",             price: 5, effect: "zabiera 1/4 paska",      icon: "bow" },
-  { id: "shield",    name: "Tarcza",          price: 3, effect: "ciosy −1/4 na planszę", icon: "shield" },
-  { id: "heart",     name: "Extra serce",     price: 4, effect: "+1 życie",               icon: "heart" },
-  { id: "superJump", name: "Super skok",      price: 2, effect: "skaczesz wyżej i dalej", icon: "superJump" },
+  { id: "sword",     price: 1, icon: "sword" },
+  { id: "bigSword",  price: 2, icon: "bigSword" },
+  { id: "bow",       price: 5, icon: "bow" },
+  { id: "shield",    price: 3, icon: "shield" },
+  { id: "heart",     price: 4, icon: "heart" },
+  { id: "superJump", price: 2, icon: "superJump" },
 ];
 
 // Hand-drawn icons, viewBox 0 0 72 72.
@@ -63,14 +64,6 @@ const ICONS = {
   heart: '<path class="pen" d="M36 60 L12 34 C 2 22 16 6 30 16 L36 22 L42 16 C 56 6 70 22 60 34 Z" /><path class="pen red" d="M36 28 l0 18 M27 37 l18 0" />',
   superJump: '<path class="pen" d="M20 64 L52 64 M24 64 l8 -6 l-8 -6 l8 -6 l-8 -6 l8 -6" /><path class="pen red" d="M50 46 L50 8 M42 16 L50 8 L58 16" />',
 };
-
-function yogurtWord(n) {
-  if (n === 1) return "jogurcik";
-  const last = n % 10;
-  const lastTwo = n % 100;
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return "jogurciki";
-  return "jogurcików";
-}
 
 function yogurtsForLevel(level) {
   return Math.min(level + 1, MAX_YOGURTS_PER_SIDE);

@@ -10,7 +10,7 @@
   <!-- Splash: 5 seconds, click or any key skips -->
   <div id="splash" class="screen splash">
     <img src="assets/splash.jpg" alt="Jogurcik Wymiata" />
-    <div class="skip">kliknij, żeby pominąć</div>
+    <div class="skip" data-i18n="splash.skip">kliknij, żeby pominąć</div>
   </div>
 
   <!-- Menu -->
@@ -18,21 +18,27 @@
     <div class="page margin">
       <div class="menu-timer">00:45</div>
 
+      <div class="lang-switch">
+        <button data-lang="pl">PL</button>
+        <span>/</span>
+        <button data-lang="en">EN</button>
+      </div>
+
       <h1 class="menu-title">
-        Jogurcik
-        <span class="line2">Wymiata!</span>
+        <span data-i18n="menu.title1">Jogurcik</span>
+        <span class="line2" data-i18n="menu.title2">Wymiata!</span>
         <svg viewBox="0 0 400 18" preserveAspectRatio="none">
           <path class="pen red" d="M2 10 C 80 4, 160 16, 240 8 S 360 6, 398 12" />
           <path class="pen pen-thin red" d="M30 15 C 120 10, 220 17, 380 12" />
         </svg>
       </h1>
 
-      <div class="menu-note">zbieraj jogurciki · nie spadnij · <b>walcz na górze</b></div>
+      <div class="menu-note" data-i18n="menu.note">zbieraj jogurciki · nie spadnij · <b>walcz na górze</b></div>
 
       <div class="menu-buttons">
-        <button class="btn" data-action="play-cpu"><span class="arrow">→</span>GRAJ</button>
-        <button class="btn" data-action="play-2p">2 GRACZY</button>
-        <button class="btn" data-action="howto">jak grać?</button>
+        <button class="btn" data-action="play-cpu" data-i18n="menu.play"><span class="arrow">→</span>GRAJ</button>
+        <button class="btn" data-action="play-2p" data-i18n="menu.play2p">2 GRACZY</button>
+        <button class="btn" data-action="howto" data-i18n="menu.howto">jak grać?</button>
       </div>
 
       <div class="menu-drawing">
@@ -86,29 +92,23 @@
   <!-- How to play -->
   <div id="howto" class="screen hidden">
     <div class="page margin howto">
-      <h1>Jak grać?</h1>
-      <ul>
-        <li>Skacz po schodkach i zbieraj jogurciki 1L. Masz 45 sekund na rundę.</li>
-        <li>Między schodkami są dziury. Jak spadniesz na ziemię, tracisz 1 jogurcik (z najniższego schodka można zejść bez kary).</li>
-        <li>Ze szczytu możesz zejść na stronę przeciwnika i zabrać jego jogurciki.</li>
-        <li>Na start bijesz piąstkami (1/24 paska zdrowia). Po każdej rundzie jest sklep.</li>
-        <li>Pusty pasek zdrowia = tracisz serce i runda się kończy. Kto straci 3 serca, przegrywa.</li>
-      </ul>
+      <h1 data-i18n="howto.title"></h1>
+      <ul data-i18n="howto.rules"></ul>
       <div class="keys">
         <div>
-          <b>GRACZ (lewy) · w trybie 2 graczy</b>
-          <span><kbd>W</kbd> skok · <kbd>A</kbd><kbd>D</kbd> chodzenie · <kbd>S</kbd> zeskok</span>
-          <span><kbd>1</kbd> celuj w górę · <kbd>2</kbd> celuj w dół</span>
-          <span><kbd>Lewy Shift</kbd> atak / strzał</span>
+          <b data-i18n="howto.p1"></b>
+          <span data-i18n="howto.p1move"></span>
+          <span data-i18n="howto.p1aim"></span>
+          <span data-i18n="howto.p1attack"></span>
         </div>
         <div class="p2">
-          <b>GRACZ 2 (prawy) · i gra z komputerem</b>
-          <span><kbd>↑</kbd> skok · <kbd>←</kbd><kbd>→</kbd> chodzenie · <kbd>↓</kbd> zeskok</span>
-          <span><kbd>;</kbd> celuj w górę · <kbd>.</kbd> celuj w dół</span>
-          <span><kbd>Spacja</kbd> atak / strzał</span>
+          <b data-i18n="howto.p2"></b>
+          <span data-i18n="howto.p2move"></span>
+          <span data-i18n="howto.p2aim"></span>
+          <span data-i18n="howto.p2attack"></span>
         </div>
       </div>
-      <button class="btn" data-action="menu">← wróć</button>
+      <button class="btn" data-action="menu" data-i18n="howto.back"></button>
     </div>
   </div>
 
@@ -126,7 +126,7 @@
       </div>
       <div class="banner hidden" id="banner"></div>
     </div>
-    <div class="game-hint">Esc — wyjście do menu</div>
+    <div class="game-hint" data-i18n="game.hint"></div>
   </div>
 
   <!-- Shop -->
@@ -134,7 +134,7 @@
     <div class="page margin shop">
       <header>
         <h1>
-          Sklep
+          <span data-i18n="shop.title"></span>
           <svg viewBox="0 0 200 14" preserveAspectRatio="none">
             <path class="pen red" d="M2 8 C 50 3, 110 13, 198 6" />
           </svg>
@@ -144,7 +144,7 @@
       <div class="shop-grid" id="shop-grid"></div>
       <footer>
         <span class="hint" id="shop-hint"></span>
-        <button class="btn" data-action="shop-next">dalej →</button>
+        <button class="btn" data-action="shop-next" data-i18n="shop.next"></button>
       </footer>
     </div>
   </div>
@@ -155,15 +155,16 @@
       <h1 id="over-title"></h1>
       <p id="over-text"></p>
       <div class="buttons">
-        <button class="btn" data-action="again">jeszcze raz</button>
-        <button class="btn" data-action="menu">menu</button>
+        <button class="btn" data-action="again" data-i18n="over.again"></button>
+        <button class="btn" data-action="menu" data-i18n="over.menu"></button>
       </div>
     </div>
   </div>
 
-  <button id="music-toggle" class="music-toggle">♪ muzyka: wł (M)</button>
+  <button id="music-toggle" class="music-toggle"></button>
 
   <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/music.js"></script>
   <script src="js/level.js"></script>
   <script src="js/player.js"></script>

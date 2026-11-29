@@ -51,8 +51,8 @@ function goMenu() {
 function startGame(mode) {
   game.mode = mode;
   game.players = [
-    new Player({ id: 0, name: "GRACZ", color: COLORS.pen, side: -1, isAI: false }),
-    new Player({ id: 1, name: mode === "cpu" ? "KOMPUTER" : "GRACZ 2", color: COLORS.red, side: 1, isAI: mode === "cpu" }),
+    new Player({ id: 0, name: t("name.p1"), color: COLORS.pen, side: -1, isAI: false }),
+    new Player({ id: 1, name: t(mode === "cpu" ? "name.cpu" : "name.p2"), color: COLORS.red, side: 1, isAI: mode === "cpu" }),
   ];
   game.aiNote = "";
   startLevel(1);
@@ -68,7 +68,7 @@ function startLevel(number) {
   if (ai) ai.speedFactor = aiSpeedForLevel(number);
   setState("intro");
   const n = game.level.yogurtsPerSide;
-  showBanner(`poziom ${number}`, game.aiNote || `${n} ${yogurtWord(n)} na stronę`);
+  showBanner(t("banner.level", number), game.aiNote || t("banner.perSide", n));
   lastHud = { p1: "", p2: "" };
   showScreen("game");
   resizeCanvas();
@@ -79,16 +79,16 @@ function setState(state) {
   game.stateTime = 0;
 }
 
-function endRound(text = "koniec czasu!") {
+function endRound(text = t("banner.timeUp")) {
   setState("roundEnd");
   game.players.forEach((p) => (p.shield = false));
-  showBanner(text, "zaraz sklep");
+  showBanner(text, t("banner.shopSoon"));
 }
 
 function loseLife(player) {
   player.lives -= 1;
   if (player.lives === 0) gameOver(player);
-  else endRound(`${player.name} traci serce!`);
+  else endRound(t("banner.lostHeart", player.name));
 }
 
 function openShop() {
@@ -104,13 +104,12 @@ function showNextShop() {
     game.aiNote = "";
     if (ai) {
       const bought = aiShop(ai);
-      game.aiNote = bought.length ? `komputer kupił: ${bought.join(", ")}` : "komputer nic nie kupił";
+      game.aiNote = bought.length ? t("banner.cpuBought", bought.join(", ")) : t("banner.cpuNothing");
     }
     startLevel(game.level.number + 1);
     return;
   }
-  const base = "kupione bronie zostają — możesz je zmieniać za darmo";
-  const hint = game.mode === "cpu" ? `${base} · komputer kupuje sam` : base;
+  const hint = game.mode === "cpu" ? `${t("shop.hint")} · ${t("shop.hintCpu")}` : t("shop.hint");
   renderShop(player, hint);
   showScreen("shop");
 }
@@ -120,9 +119,9 @@ function gameOver(loser) {
   setState("over");
   hideBanner();
   const title = document.getElementById("over-title");
-  title.textContent = `Wygrywa ${winner.name}!`;
+  title.textContent = t("over.wins", winner.name);
   title.className = winner.side > 0 ? "p2" : "";
-  document.getElementById("over-text").textContent = `dotarliście do poziomu ${game.level.number}`;
+  document.getElementById("over-text").textContent = t("over.reached", game.level.number);
   setTimeout(() => showScreen("over"), 900);
 }
 
@@ -152,6 +151,12 @@ function onKeyDown(e) {
 // ---------- Buttons ----------
 
 document.addEventListener("click", (e) => {
+  const langBtn = e.target.closest("[data-lang]");
+  if (langBtn) {
+    langBtn.blur();
+    setLanguage(langBtn.dataset.lang);
+    return;
+  }
   const btn = e.target.closest("[data-action]");
   if (!btn) return;
   btn.blur();
@@ -183,7 +188,7 @@ function hit(attacker, target, damage) {
   const dealt = target.shield ? damage * (1 - SHIELD_REDUCTION) : damage;
   target.hp = Math.max(0, target.hp - dealt);
   const label = attacker.weaponInfo.damageLabel;
-  const text = target.shield ? `−${label} (tarcza)` : `−${label}`;
+  const text = target.shield ? `−${label} ${t("pop.shield")}` : `−${label}`;
   addPop(target.x, target.y - PLAYER_H - 40, text, target.color, 26);
   if (target.hp === 0) loseLife(target);
 }
@@ -224,9 +229,9 @@ function step(dt) {
     if (events.includes("fell")) {
       if (p.yogurts > 0) {
         p.yogurts -= 1;
-        addPop(p.x, p.y - PLAYER_H - 40, "−1 jogurcik", COLORS.red, 24);
+        addPop(p.x, p.y - PLAYER_H - 40, t("pop.fell"), COLORS.red, 24);
       } else {
-        addPop(p.x, p.y - PLAYER_H - 40, "ups!", COLORS.red, 24);
+        addPop(p.x, p.y - PLAYER_H - 40, t("pop.oops"), COLORS.red, 24);
       }
     }
 
@@ -343,4 +348,5 @@ window.addEventListener("resize", () => {
 });
 
 fitPage();
+applyLanguage();
 requestAnimationFrame(frame);

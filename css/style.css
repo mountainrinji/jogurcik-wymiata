@@ -208,6 +208,33 @@ button { font-family: inherit; }
   letter-spacing: 0.06em;
 }
 
+.lang-switch {
+  position: absolute;
+  top: 1.6em;
+  right: 15em;
+  font-size: 1.5em;
+  color: var(--pen-light);
+  transform: rotate(-2deg);
+}
+
+.lang-switch button {
+  font: inherit;
+  color: var(--pen-light);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 40% 55% 45% 60% / 60% 45% 55% 40%;
+  padding: 0.05em 0.35em;
+  cursor: pointer;
+}
+
+.lang-switch button:hover { color: var(--pen); }
+
+.lang-switch button.active {
+  color: var(--pen);
+  border-color: var(--red-pen);
+  font-weight: bold;
+}
+
 /* ---------- How to play ---------- */
 
 .howto {
@@ -483,7 +510,7 @@ kbd {
 .item.too-expensive { opacity: 0.55; }
 
 .item.too-expensive::after {
-  content: "za mało jogurcików";
+  content: attr(data-poor);
   position: absolute;
   right: 0.6em;
   top: -0.8em;
