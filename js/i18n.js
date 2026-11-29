@@ -27,6 +27,16 @@ const STRINGS = {
     "howto.p2attack": "<kbd>Spacja</kbd> atak / strzał",
     "howto.back": "← wróć",
 
+    "howto.touch": `<div>
+      <b>NA TELEFONIE</b>
+      <span>◀ ▶ chodzenie · ▼ zeskok · <kbd>skok</kbd> · <kbd>atak</kbd></span>
+      <span>Łuk: przytrzymaj <kbd>atak</kbd>, przesuń palec w górę lub w dół, puść = strzał</span>
+      <span>✕ — wyjście do menu</span>
+    </div>`,
+    "touch.jump": "skok",
+    "touch.attack": "atak",
+    "rotate": "obróć telefon poziomo",
+
     "game.hint": "Esc — wyjście do menu",
     "shop.title": "Sklep",
     "shop.next": "dalej →",
@@ -117,6 +127,16 @@ const STRINGS = {
     "howto.p2aim": "<kbd>;</kbd> aim up · <kbd>.</kbd> aim down",
     "howto.p2attack": "<kbd>Space</kbd> bonk / shoot",
     "howto.back": "← got it",
+
+    "howto.touch": `<div>
+      <b>ON A PHONE</b>
+      <span>◀ ▶ walk · ▼ drop down · <kbd>jump</kbd> · <kbd>bonk</kbd></span>
+      <span>Bow: hold <kbd>bonk</kbd>, slide your finger up or down, let go = pew!</span>
+      <span>✕ — run away to the menu</span>
+    </div>`,
+    "touch.jump": "jump",
+    "touch.attack": "bonk",
+    "rotate": "turn your phone sideways, champ",
 
     "game.hint": "Esc — run away to the menu",
     "shop.title": "Shop",

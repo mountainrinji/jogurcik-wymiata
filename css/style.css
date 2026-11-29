@@ -559,3 +559,105 @@ kbd {
 .over h1.p2 { color: var(--red-pen); }
 .over p { font-size: 1.4em; }
 .over .buttons { display: flex; gap: 1.5em; }
+
+/* ---------- Touch controls (phones / tablets) ---------- */
+
+.rotate-hint { display: none; }
+
+body:not(.touch) .touch-controls,
+body:not(.touch) .touch-only,
+body.touch .keyboard-only,
+body.touch .game-hint,
+body.touch [data-action="play-2p"] { display: none !important; }
+
+body.touch { touch-action: manipulation; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.touch-left,
+.touch-right {
+  position: fixed;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 2vmin;
+  z-index: 5;
+}
+
+.touch-left { left: max(12px, env(safe-area-inset-left)); }
+.touch-right { right: max(12px, env(safe-area-inset-right)); }
+
+.touch-btn {
+  width: 17vmin;
+  height: 17vmin;
+  font-size: 6vmin;
+  color: var(--pen);
+  background: rgba(253, 252, 247, 0.45);
+  border: 3px solid var(--pen);
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  opacity: 0.8;
+  touch-action: none;
+}
+
+.touch-btn.small {
+  width: 12vmin;
+  height: 12vmin;
+  font-size: 4.5vmin;
+  margin-bottom: 9vmin;
+}
+
+.touch-btn.jump { width: 21vmin; height: 21vmin; font-size: 5vmin; }
+.touch-btn.attack {
+  font-size: 4.5vmin;
+  color: var(--red-pen);
+  border-color: var(--red-pen);
+  margin-bottom: 8vmin;
+}
+
+.touch-btn.pressed {
+  background: var(--marker);
+  opacity: 1;
+  transform: scale(0.94);
+}
+
+.touch-menu {
+  position: fixed;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9vmin;
+  height: 9vmin;
+  font-size: 4vmin;
+  color: #e8dcc8;
+  background: transparent;
+  border: 2px solid #e8dcc8;
+  border-radius: 50%;
+  opacity: 0.6;
+  z-index: 5;
+}
+
+@media (orientation: portrait) {
+  body.touch .rotate-hint {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #3b3026;
+    color: #e8dcc8;
+    font-size: 22px;
+    text-align: center;
+    padding: 24px;
+  }
+
+  body.touch .rotate-hint .phone {
+    font-size: 64px;
+    animation: rotate-phone 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes rotate-phone {
+  0%, 30% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}

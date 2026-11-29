@@ -7,7 +7,7 @@ function showScreen(id) {
 }
 
 function fitPage() {
-  const margin = 24;
+  const margin = IS_TOUCH ? 0 : 24;
   const w = Math.min(window.innerWidth - margin * 2, ((window.innerHeight - margin * 2) * 16) / 9);
   document.documentElement.style.setProperty("--pw", `${Math.max(320, w)}px`);
 }

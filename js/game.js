@@ -64,6 +64,7 @@ function startLevel(number) {
   game.arrows = [];
   game.pops = [];
   game.timer = ROUND_SECONDS;
+  resetTouch();
   const ai = game.players.find((p) => p.isAI);
   if (ai) ai.speedFactor = aiSpeedForLevel(number);
   setState("intro");
@@ -216,9 +217,11 @@ function attack(player, opp) {
 
 function step(dt) {
   const [p1, p2] = game.players;
+  // Alone against the computer you play with the arrow-key set.
+  const p1Intent = humanIntent(p2.isAI ? CONTROLS[1] : CONTROLS[0]);
+  for (const [action, on] of Object.entries(touchIntent(p1))) p1Intent[action] ||= on;
   const intents = [
-    // Alone against the computer you play with the arrow-key set.
-    humanIntent(p2.isAI ? CONTROLS[1] : CONTROLS[0]),
+    p1Intent,
     p2.isAI ? aiIntent(p2, p1, game.level, dt) : humanIntent(CONTROLS[1]),
   ];
 
@@ -347,6 +350,7 @@ window.addEventListener("resize", () => {
   if (game.level) resizeCanvas();
 });
 
+setupTouchControls();
 fitPage();
 applyLanguage();
 requestAnimationFrame(frame);

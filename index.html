@@ -2,7 +2,9 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Jogurcik Wymiata</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -94,7 +96,8 @@
     <div class="page margin howto">
       <h1 data-i18n="howto.title"></h1>
       <ul data-i18n="howto.rules"></ul>
-      <div class="keys">
+      <div class="keys touch-only" data-i18n="howto.touch"></div>
+      <div class="keys keyboard-only">
         <div>
           <b data-i18n="howto.p1"></b>
           <span data-i18n="howto.p1move"></span>
@@ -127,6 +130,19 @@
       <div class="banner hidden" id="banner"></div>
     </div>
     <div class="game-hint" data-i18n="game.hint"></div>
+
+    <div class="touch-controls">
+      <div class="touch-left">
+        <button class="touch-btn" data-touch="left">◀</button>
+        <button class="touch-btn small" data-touch="down">▼</button>
+        <button class="touch-btn" data-touch="right">▶</button>
+      </div>
+      <button class="touch-menu" data-action="menu">✕</button>
+      <div class="touch-right">
+        <button class="touch-btn attack" data-touch="attack" data-i18n="touch.attack"></button>
+        <button class="touch-btn jump" data-touch="jump" data-i18n="touch.jump"></button>
+      </div>
+    </div>
   </div>
 
   <!-- Shop -->
@@ -163,6 +179,11 @@
 
   <button id="music-toggle" class="music-toggle"></button>
 
+  <div class="rotate-hint">
+    <span class="phone">📱</span>
+    <span data-i18n="rotate"></span>
+  </div>
+
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/music.js"></script>
@@ -171,6 +192,7 @@
   <script src="js/ai.js"></script>
   <script src="js/draw.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/touch.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
