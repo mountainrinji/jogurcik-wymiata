@@ -59,10 +59,10 @@ function renderHud(game) {
   renderHudSide(document.getElementById("hud-p1"), game.players[0], "p1");
   renderHudSide(document.getElementById("hud-p2"), game.players[1], "p2");
 
-  const t = Math.max(0, Math.ceil(game.timer));
+  const secs = Math.max(0, Math.ceil(game.timer));
   const timer = document.getElementById("hud-timer");
-  timer.textContent = `00:${String(t).padStart(2, "0")}`;
-  timer.classList.toggle("hurry", t <= 5);
+  timer.textContent = `00:${String(secs).padStart(2, "0")}`;
+  timer.classList.toggle("hurry", secs <= 5);
 
   const n = game.level.yogurtsPerSide;
   document.getElementById("hud-level").textContent = t("hud.level", game.level.number, n);
