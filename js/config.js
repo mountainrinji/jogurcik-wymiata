@@ -41,13 +41,13 @@ const WEAPONS = {
   fists:    { name: "piąstki",      damage: 1,  range: 55, cooldown: 0.35, damageLabel: "1/24" },
   sword:    { name: "miecz",        damage: 2,  range: 75, cooldown: 0.4,  damageLabel: "1/12" },
   bigSword: { name: "lepszy miecz", damage: 4,  range: 85, cooldown: 0.45, damageLabel: "1/6" },
-  bow:      { name: "łuk",          damage: 12, ranged: true, cooldown: 1.1, damageLabel: "1/2" },
+  bow:      { name: "łuk",          damage: 6,  ranged: true, cooldown: 1.1, damageLabel: "1/4" },
 };
 
 const SHOP_ITEMS = [
   { id: "sword",     name: "Miecz",           price: 1, effect: "zabiera 1/12 paska",     icon: "sword" },
   { id: "bigSword",  name: "Lepszy miecz",    price: 2, effect: "zabiera 1/6 paska",      icon: "bigSword" },
-  { id: "bow",       name: "Łuk",             price: 5, effect: "zabiera 1/2 paska",      icon: "bow" },
+  { id: "bow",       name: "Łuk",             price: 5, effect: "zabiera 1/4 paska",      icon: "bow" },
   { id: "shield",    name: "Tarcza",          price: 3, effect: "ciosy −1/4 na planszę", icon: "shield" },
   { id: "heart",     name: "Extra serce",     price: 4, effect: "+1 życie",               icon: "heart" },
   { id: "superJump", name: "Super skok",      price: 2, effect: "skaczesz wyżej i dalej", icon: "superJump" },

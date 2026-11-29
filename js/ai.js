@@ -7,6 +7,7 @@ const AI_GROUND_JUMP_REACH = 90; // platforms can be jumped through from below
 const AI_ATTACK_PAUSE_MIN = 0.5;
 const AI_ATTACK_PAUSE_MAX = 1.1;
 const GROUND_PENALTY = 4; // falling costs a yogurt, so the ground is a last resort
+const AI_AIM_ERROR = 12; // degrees; each arrow gets a fresh random error
 
 // Slow at first, faster every level. Below ~0.6 it can't clear the widest gaps.
 const AI_SPEED_START = 0.6;
@@ -50,7 +51,9 @@ function aiIntent(ai, opp, level, dt) {
   let wantsAttack = false;
   if (weapon.ranged) {
     if (Math.abs(dxOpp) < 900 && Math.abs(dxOpp) > 40) {
-      const wanted = clamp((Math.atan2(-dyOpp, Math.abs(dxOpp)) * 180) / Math.PI + 4, -AIM_LIMIT, AIM_LIMIT);
+      if (ai.ai.aimError === undefined) ai.ai.aimError = rand(-AI_AIM_ERROR, AI_AIM_ERROR);
+      const exact = (Math.atan2(-dyOpp, Math.abs(dxOpp)) * 180) / Math.PI + 4;
+      const wanted = clamp(exact + ai.ai.aimError, -AIM_LIMIT, AIM_LIMIT);
       if (ai.aim < wanted - 3) intent.aimUp = true;
       if (ai.aim > wanted + 3) intent.aimDown = true;
       wantsAttack = Math.abs(ai.aim - wanted) < 6;
@@ -62,6 +65,7 @@ function aiIntent(ai, opp, level, dt) {
     intent.face = Math.sign(dxOpp) || ai.facing;
     intent.attack = true;
     ai.ai.attackWait = rand(AI_ATTACK_PAUSE_MIN, AI_ATTACK_PAUSE_MAX) / ai.speedFactor;
+    ai.ai.aimError = undefined;
   }
 
   // Choose where to go (re-planned a few times per second)

@@ -9,6 +9,7 @@ class Player {
     this.lives = START_LIVES;
     this.yogurts = 0;
     this.weapon = "fists";
+    this.ownedWeapons = ["fists"]; // bought once, can be swapped for free in the shop
     this.shield = false; // bought in the shop, lasts until the end of the next level
     this.superJump = false;
     this.speedFactor = 1;

@@ -109,7 +109,8 @@ function showNextShop() {
     startLevel(game.level.number + 1);
     return;
   }
-  const hint = game.mode === "cpu" ? "sklep jest po każdym poziomie · komputer kupuje sam" : "sklep jest po każdym poziomie";
+  const base = "kupione bronie zostają — możesz je zmieniać za darmo";
+  const hint = game.mode === "cpu" ? `${base} · komputer kupuje sam` : base;
   renderShop(player, hint);
   showScreen("shop");
 }
@@ -183,7 +184,7 @@ function hit(attacker, target, damage) {
   target.hp = Math.max(0, target.hp - dealt);
   const label = attacker.weaponInfo.damageLabel;
   const text = target.shield ? `−${label} (tarcza)` : `−${label}`;
-  addPop(target.x, target.y - PLAYER_H - 40, text, COLORS.red, 26);
+  addPop(target.x, target.y - PLAYER_H - 40, text, target.color, 26);
   if (target.hp === 0) loseLife(target);
 }
 

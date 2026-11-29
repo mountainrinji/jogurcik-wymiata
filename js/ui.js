@@ -80,7 +80,8 @@ function hideBanner() {
 
 // Returns why an item can't be bought, or null if it can.
 function shopBlockReason(player, item) {
-  if (WEAPONS[item.id] && player.weapon === item.id) return "owned";
+  if (WEAPONS[item.id] && player.weapon === item.id) return "equipped";
+  if (isOwnedWeapon(player, item)) return null;
   if (item.id === "superJump" && player.superJump) return "owned";
   if (item.id === "heart" && player.lives >= MAX_LIVES) return "max";
   if (item.id === "shield" && player.shield) return "owned";
@@ -88,10 +89,21 @@ function shopBlockReason(player, item) {
   return null;
 }
 
+function isOwnedWeapon(player, item) {
+  return WEAPONS[item.id] && player.ownedWeapons.includes(item.id);
+}
+
 function buyItem(player, item) {
   if (shopBlockReason(player, item)) return false;
+  if (isOwnedWeapon(player, item)) {
+    player.weapon = item.id;
+    return true;
+  }
   player.yogurts -= item.price;
-  if (WEAPONS[item.id]) player.weapon = item.id;
+  if (WEAPONS[item.id]) {
+    player.weapon = item.id;
+    player.ownedWeapons.push(item.id);
+  }
   else if (item.id === "shield") player.shield = true;
   else if (item.id === "heart") player.lives += 1;
   else if (item.id === "superJump") player.superJump = true;
@@ -111,21 +123,26 @@ function renderShop(player, hint) {
   grid.innerHTML = "";
   for (const item of SHOP_ITEMS) {
     const reason = shopBlockReason(player, item);
+    const swappable = !reason && isOwnedWeapon(player, item);
     const card = document.createElement("div");
     card.className = "item";
-    if (reason === "owned") card.classList.add("owned");
+    if (reason === "owned" || reason === "equipped") card.classList.add("owned");
     if (reason === "money") card.classList.add("too-expensive");
 
     let label = "kup";
     if (reason === "owned") label = "masz ✓";
+    if (reason === "equipped") label = "w ręce ✓";
     if (reason === "max") label = "max";
+    if (swappable) label = "weź do ręki";
+
+    const price = swappable || reason === "equipped" ? "kupione" : `${item.price} ${yogurtWord(item.price)}`;
 
     card.innerHTML = `
       ${iconSvg(item.icon)}
       <h2>${item.name}</h2>
       <span class="effect">${item.effect}</span>
       <div class="row">
-        <span class="price">${item.price} ${yogurtWord(item.price)}</span>
+        <span class="price">${price}</span>
         <button class="buy" ${reason ? "disabled" : ""}>${label}</button>
       </div>
     `;
