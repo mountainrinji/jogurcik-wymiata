@@ -34,8 +34,6 @@ class Player {
     this.stun = 0;
     this.attackAnim = 0;
     this.walkPhase = 0;
-    this.dropPlatform = null;
-    this.dropTimer = 0;
     this.ai = { jumpTarget: null, mistake: false, think: 0, plan: null };
   }
 
@@ -50,8 +48,6 @@ class Player {
     this.cooldown = Math.max(0, this.cooldown - dt);
     this.invuln = Math.max(0, this.invuln - dt);
     this.attackAnim = Math.max(0, this.attackAnim - dt);
-    this.dropTimer = Math.max(0, this.dropTimer - dt);
-    if (this.dropTimer === 0) this.dropPlatform = null;
 
     const dir = (intent.right ? 1 : 0) - (intent.left ? 1 : 0);
 
@@ -68,10 +64,6 @@ class Player {
 
       if (intent.jump && this.standing) {
         this.vy = -(this.superJump ? SUPER_JUMP_V : JUMP_V);
-        this.standing = null;
-      } else if (intent.down && this.standing && this.standing !== "ground") {
-        this.dropPlatform = this.standing;
-        this.dropTimer = 0.25;
         this.standing = null;
       }
 
@@ -93,8 +85,6 @@ class Player {
 
     if (this.vy >= 0) {
       for (const p of level.platforms) {
-        if (p === this.dropPlatform) continue;
-        if (intent.down && !wasStanding) continue; // holding down in the air falls through
         if (intent.landOn && p !== intent.landOn) continue;
         if (prevY <= p.top + 0.5 && this.y >= p.top && Math.abs(this.x - p.x) <= p.w / 2 + 6) {
           this.y = p.top;

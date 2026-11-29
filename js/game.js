@@ -1,8 +1,8 @@
 // Game loop and flow: splash -> menu -> rounds -> shop -> next round ... -> game over.
 
 const CONTROLS = [
-  { left: "KeyA", right: "KeyD", jump: "KeyW", down: "KeyS", aimUp: "Digit1", aimDown: "Digit2", attack: "ShiftLeft" },
-  { left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", down: "ArrowDown", aimUp: "Semicolon", aimDown: "Period", attack: "Space" },
+  { left: "KeyA", right: "KeyD", jump: "KeyW", aimUp: "Digit1", aimDown: "Digit2", attack: "ShiftLeft" },
+  { left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", aimUp: "Semicolon", aimDown: "Period", attack: "Space" },
 ];
 
 const GAME_KEYS = new Set(CONTROLS.flatMap((c) => Object.values(c)));
@@ -294,12 +294,12 @@ function update(dt) {
 let hudHeight = 0;
 
 function resizeCanvas() {
-  const rect = canvas.getBoundingClientRect();
+  // Layout sizes, not getBoundingClientRect: the page may be rotated on phones.
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
+  canvas.width = Math.round(canvas.clientWidth * dpr);
+  canvas.height = Math.round(canvas.clientHeight * dpr);
   const hud = document.querySelector(".hud");
-  hudHeight = hud ? (hud.getBoundingClientRect().height + 16) * dpr : 0;
+  hudHeight = hud ? (hud.offsetHeight + 16) * dpr : 0;
 }
 
 function render() {
@@ -345,10 +345,13 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-window.addEventListener("resize", () => {
+function onResize() {
   fitPage();
   if (game.level) resizeCanvas();
-});
+}
+window.addEventListener("resize", onResize);
+// iOS sometimes reports the new size a moment after turning the phone.
+window.addEventListener("orientationchange", () => setTimeout(onResize, 300));
 
 setupTouchControls();
 fitPage();

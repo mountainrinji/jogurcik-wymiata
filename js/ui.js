@@ -7,9 +7,18 @@ function showScreen(id) {
 }
 
 function fitPage() {
+  const root = document.documentElement;
+  // Some in-app browsers (e.g. Messenger) never rotate, so we turn the game ourselves.
+  const rotated = IS_TOUCH && window.innerHeight > window.innerWidth;
+  const vw = rotated ? window.innerHeight : window.innerWidth;
+  const vh = rotated ? window.innerWidth : window.innerHeight;
+  root.classList.toggle("rotated", rotated);
+  root.style.setProperty("--vw", `${vw}px`);
+  root.style.setProperty("--vh", `${vh}px`);
+
   const margin = IS_TOUCH ? 0 : 24;
-  const w = Math.min(window.innerWidth - margin * 2, ((window.innerHeight - margin * 2) * 16) / 9);
-  document.documentElement.style.setProperty("--pw", `${Math.max(320, w)}px`);
+  const w = Math.min(vw - margin * 2, ((vh - margin * 2) * 16) / 9);
+  root.style.setProperty("--pw", `${Math.max(320, w)}px`);
 }
 
 function iconSvg(name) {

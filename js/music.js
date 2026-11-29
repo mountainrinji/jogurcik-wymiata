@@ -69,6 +69,11 @@ const music = {
       this.ctx.addEventListener("statechange", () => this.beginIfAllowed());
     }
     this.ctx.resume().catch(() => {});
+    // iOS only unlocks audio once something is actually played inside a tap.
+    const blip = this.ctx.createBufferSource();
+    blip.buffer = this.ctx.createBuffer(1, 1, 22050);
+    blip.connect(this.ctx.destination);
+    blip.start(0);
     this.playing = true;
     this.beginIfAllowed();
   },
@@ -168,15 +173,22 @@ function updateMusicButton() {
   if (btn) btn.textContent = t(music.muted ? "music.off" : "music.on");
 }
 
+// Play even when the iPhone's silent switch is on (Safari 17+).
+if (navigator.audioSession) navigator.audioSession.type = "playback";
+
 music.start();
 
-function startMusicOnFirstGesture() {
+// Phones count a tap as permission only when the finger is lifted (touchend / pointerup),
+// so we listen to all of these until the music is really running.
+const GESTURE_EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+
+function startMusicOnGesture() {
   music.start();
-  window.removeEventListener("pointerdown", startMusicOnFirstGesture);
-  window.removeEventListener("keydown", startMusicOnFirstGesture);
+  if (music.ctx && music.ctx.state === "running") {
+    GESTURE_EVENTS.forEach((type) => window.removeEventListener(type, startMusicOnGesture, true));
+  }
 }
-window.addEventListener("pointerdown", startMusicOnFirstGesture);
-window.addEventListener("keydown", startMusicOnFirstGesture);
+GESTURE_EVENTS.forEach((type) => window.addEventListener(type, startMusicOnGesture, true));
 
 window.addEventListener("keydown", (e) => {
   if (e.code === "KeyM") music.toggle();

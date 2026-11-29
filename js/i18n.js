@@ -18,25 +18,23 @@ const STRINGS = {
       <li>Na start bijesz piąstkami (1/24 paska zdrowia). Po każdej rundzie jest sklep.</li>
       <li>Pusty pasek zdrowia = tracisz serce i runda się kończy. Kto straci 3 serca, przegrywa.</li>`,
     "howto.p1": "GRACZ (lewy) · w trybie 2 graczy",
-    "howto.p1move": "<kbd>W</kbd> skok · <kbd>A</kbd><kbd>D</kbd> chodzenie · <kbd>S</kbd> zeskok",
+    "howto.p1move": "<kbd>W</kbd> skok · <kbd>A</kbd><kbd>D</kbd> chodzenie",
     "howto.p1aim": "<kbd>1</kbd> celuj w górę · <kbd>2</kbd> celuj w dół",
     "howto.p1attack": "<kbd>Lewy Shift</kbd> atak / strzał",
     "howto.p2": "GRACZ 2 (prawy) · i gra z komputerem",
-    "howto.p2move": "<kbd>↑</kbd> skok · <kbd>←</kbd><kbd>→</kbd> chodzenie · <kbd>↓</kbd> zeskok",
+    "howto.p2move": "<kbd>↑</kbd> skok · <kbd>←</kbd><kbd>→</kbd> chodzenie",
     "howto.p2aim": "<kbd>;</kbd> celuj w górę · <kbd>.</kbd> celuj w dół",
     "howto.p2attack": "<kbd>Spacja</kbd> atak / strzał",
     "howto.back": "← wróć",
 
     "howto.touch": `<div>
       <b>NA TELEFONIE</b>
-      <span>◀ ▶ chodzenie · ▼ zeskok · <kbd>skok</kbd> · <kbd>atak</kbd></span>
+      <span>◀ ▶ chodzenie · <kbd>skok</kbd> · <kbd>atak</kbd></span>
       <span>Łuk: przytrzymaj <kbd>atak</kbd>, przesuń palec w górę lub w dół, puść = strzał</span>
       <span>✕ — wyjście do menu</span>
     </div>`,
     "touch.jump": "skok",
     "touch.attack": "atak",
-    "rotate": "obróć telefon poziomo",
-
     "game.hint": "Esc — wyjście do menu",
     "shop.title": "Sklep",
     "shop.next": "dalej →",
@@ -119,25 +117,23 @@ const STRINGS = {
       <li>You start with bare fists (1/24 of the health bar). Weak, but adorable. There's a shop after every round.</li>
       <li>Empty health bar = you lose a heart and the round ends. Lose all 3 hearts and it's game over, buddy.</li>`,
     "howto.p1": "PLAYER (left) · in 2-player mode",
-    "howto.p1move": "<kbd>W</kbd> jump · <kbd>A</kbd><kbd>D</kbd> walk · <kbd>S</kbd> drop down",
+    "howto.p1move": "<kbd>W</kbd> jump · <kbd>A</kbd><kbd>D</kbd> walk",
     "howto.p1aim": "<kbd>1</kbd> aim up · <kbd>2</kbd> aim down",
     "howto.p1attack": "<kbd>Left Shift</kbd> bonk / shoot",
     "howto.p2": "PLAYER 2 (right) · also you vs. the computer",
-    "howto.p2move": "<kbd>↑</kbd> jump · <kbd>←</kbd><kbd>→</kbd> walk · <kbd>↓</kbd> drop down",
+    "howto.p2move": "<kbd>↑</kbd> jump · <kbd>←</kbd><kbd>→</kbd> walk",
     "howto.p2aim": "<kbd>;</kbd> aim up · <kbd>.</kbd> aim down",
     "howto.p2attack": "<kbd>Space</kbd> bonk / shoot",
     "howto.back": "← got it",
 
     "howto.touch": `<div>
       <b>ON A PHONE</b>
-      <span>◀ ▶ walk · ▼ drop down · <kbd>jump</kbd> · <kbd>bonk</kbd></span>
+      <span>◀ ▶ walk · <kbd>jump</kbd> · <kbd>bonk</kbd></span>
       <span>Bow: hold <kbd>bonk</kbd>, slide your finger up or down, let go = pew!</span>
       <span>✕ — run away to the menu</span>
     </div>`,
     "touch.jump": "jump",
     "touch.attack": "bonk",
-    "rotate": "turn your phone sideways, champ",
-
     "game.hint": "Esc — run away to the menu",
     "shop.title": "Shop",
     "shop.next": "let's go →",
