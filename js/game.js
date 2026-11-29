@@ -294,7 +294,6 @@ function update(dt) {
 let hudHeight = 0;
 
 function resizeCanvas() {
-  // Layout sizes, not getBoundingClientRect: the page may be rotated on phones.
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(canvas.clientWidth * dpr);
   canvas.height = Math.round(canvas.clientHeight * dpr);

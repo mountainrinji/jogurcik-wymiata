@@ -26,10 +26,8 @@ function setupTouchControls() {
 
   document.querySelectorAll("[data-touch]").forEach((btn) => {
     const action = btn.dataset.touch;
-    let startPos = 0;
+    let startY = 0;
     let startAim = 0;
-    // "Up" in the game is screen-right when the page is rotated.
-    const upPos = (e) => (document.documentElement.classList.contains("rotated") ? e.clientX : -e.clientY);
 
     btn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
@@ -38,7 +36,7 @@ function setupTouchControls() {
       const player = game.players[0];
       if (action === "attack" && player && player.weaponInfo.ranged) {
         touch.aiming = true;
-        startPos = upPos(e);
+        startY = e.clientY;
         startAim = player.aim;
       } else {
         touch[action] = true;
@@ -48,7 +46,7 @@ function setupTouchControls() {
     btn.addEventListener("pointermove", (e) => {
       if (action !== "attack" || !touch.aiming) return;
       const player = game.players[0];
-      player.aim = clamp(startAim + (upPos(e) - startPos) * TOUCH_AIM_PER_PX, -AIM_LIMIT, AIM_LIMIT);
+      player.aim = clamp(startAim + (startY - e.clientY) * TOUCH_AIM_PER_PX, -AIM_LIMIT, AIM_LIMIT);
     });
 
     const release = () => {
@@ -65,12 +63,10 @@ function setupTouchControls() {
     btn.addEventListener("contextmenu", (e) => e.preventDefault());
   });
 
-  // Full screen + landscape where the browser allows it (not on iPhone).
+  // Full screen where the browser allows it (not on iPhone).
   const goFullscreen = () => {
     const root = document.documentElement;
-    if (!document.fullscreenElement && root.requestFullscreen) {
-      root.requestFullscreen().then(() => screen.orientation?.lock?.("landscape")).catch(() => {});
-    }
+    if (!document.fullscreenElement && root.requestFullscreen) root.requestFullscreen().catch(() => {});
   };
   window.addEventListener("pointerdown", goFullscreen, { once: true });
 }

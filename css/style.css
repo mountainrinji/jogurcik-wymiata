@@ -624,14 +624,3 @@ body.touch { touch-action: manipulation; -webkit-user-select: none; -webkit-touc
   opacity: 0.6;
   z-index: 5;
 }
-
-/* Phone held upright: the whole game is turned sideways (see fitPage). */
-html.rotated body {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: var(--vw);
-  height: var(--vh);
-  transform-origin: top left;
-  transform: rotate(90deg) translateY(-100%);
-}

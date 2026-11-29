@@ -79,11 +79,21 @@ const music = {
   },
 
   beginIfAllowed() {
-    if (!this.playing || this.begun || this.ctx.state !== "running") return;
+    if (!this.ctx || !this.playing || this.begun || this.ctx.state !== "running") return;
     this.begun = true;
     let t = this.ctx.currentTime + 0.1;
     t = this.playBars(INTRO, t, { transpose: 0, octave: 0, lead: "square", volume: 0.45, doubled: true }, 0);
     this.schedulePass(0, t);
+  },
+
+  // Called on taps / key presses. iOS won't unlock an AudioContext created before the
+  // first tap, so a still-silent one is replaced with a fresh one made inside the tap.
+  unlock() {
+    if (this.muted || (this.ctx && this.ctx.state === "running")) return;
+    if (this.ctx) this.ctx.close().catch(() => {});
+    this.ctx = null;
+    this.playing = false;
+    this.start();
   },
 
   stop() {
@@ -178,17 +188,9 @@ if (navigator.audioSession) navigator.audioSession.type = "playback";
 
 music.start();
 
-// Phones count a tap as permission only when the finger is lifted (touchend / pointerup),
-// so we listen to all of these until the music is really running.
-const GESTURE_EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
-
-function startMusicOnGesture() {
-  music.start();
-  if (music.ctx && music.ctx.state === "running") {
-    GESTURE_EVENTS.forEach((type) => window.removeEventListener(type, startMusicOnGesture, true));
-  }
-}
-GESTURE_EVENTS.forEach((type) => window.addEventListener(type, startMusicOnGesture, true));
+// Phones count a tap as permission only when the finger is lifted (touchend / pointerup).
+const GESTURE_EVENTS = ["pointerup", "touchend", "click", "keydown"];
+GESTURE_EVENTS.forEach((type) => window.addEventListener(type, () => music.unlock(), true));
 
 window.addEventListener("keydown", (e) => {
   if (e.code === "KeyM") music.toggle();
