@@ -61,6 +61,21 @@ button { font-family: inherit; }
   text-shadow: 0 1px 4px #000a;
 }
 
+.music-toggle {
+  position: fixed;
+  left: 10px;
+  bottom: 6px;
+  z-index: 10;
+  font-size: 13px;
+  color: #e8dcc8;
+  background: transparent;
+  border: none;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.music-toggle:hover { opacity: 1; }
+
 /* ---------- Notebook page ---------- */
 
 .page {
@@ -98,8 +113,6 @@ button { font-family: inherit; }
 
 .pen-thin { stroke-width: 2; }
 .red { stroke: var(--red-pen); }
-.heart-ink { fill: var(--pen); }
-
 .btn {
   font-size: 1.7em;
   color: var(--pen);
