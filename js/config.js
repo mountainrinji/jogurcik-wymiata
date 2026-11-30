@@ -15,8 +15,6 @@ const PLAYER_W = 30;
 const PLAYER_H = 80;
 
 const ROUND_SECONDS = 45;
-const SPLASH_SECONDS = 5;
-
 const HP_MAX = 24; // the health bar, refilled every round
 const START_LIVES = 3; // an empty bar costs one life (heart)
 const MAX_LIVES = 6;

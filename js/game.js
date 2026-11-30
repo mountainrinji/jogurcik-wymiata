@@ -1,4 +1,4 @@
-// Game loop and flow: splash -> menu -> rounds -> shop -> next round ... -> game over.
+// Game loop and flow: menu -> rounds -> shop -> next round ... -> game over.
 
 const CONTROLS = [
   { left: "KeyA", right: "KeyD", jump: "KeyW", aimUp: "Digit1", aimDown: "Digit2", attack: "ShiftLeft" },
@@ -27,7 +27,7 @@ const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
 const game = {
-  state: "splash", // splash | menu | intro | play | roundEnd | shop | over
+  state: "menu", // menu | intro | play | roundEnd | shop | over
   mode: "cpu",
   players: [],
   level: null,
@@ -126,27 +126,8 @@ function gameOver(loser) {
   setTimeout(() => showScreen("over"), 900);
 }
 
-// ---------- Splash ----------
-
-const splash = document.getElementById("splash");
-let splashTimer = setTimeout(leaveSplash, SPLASH_SECONDS * 1000);
-
-function leaveSplash() {
-  if (game.state !== "splash") return;
-  clearTimeout(splashTimer);
-  game.state = "menu";
-  splash.classList.add("fade");
-  setTimeout(() => {
-    splash.classList.remove("fade");
-    goMenu();
-  }, 600);
-}
-
-splash.addEventListener("click", leaveSplash);
-
 function onKeyDown(e) {
-  if (game.state === "splash") leaveSplash();
-  else if (e.code === "Escape" && ["intro", "play", "roundEnd"].includes(game.state)) goMenu();
+  if (e.code === "Escape" && ["intro", "play", "roundEnd"].includes(game.state)) goMenu();
 }
 
 // ---------- Buttons ----------

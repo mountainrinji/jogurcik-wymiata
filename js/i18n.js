@@ -2,7 +2,6 @@
 
 const STRINGS = {
   pl: {
-    "splash.skip": "kliknij, żeby pominąć",
     "menu.title1": "Jogurcik",
     "menu.title2": "Wymiata!",
     "menu.note": "zbieraj jogurciki · nie spadnij · <b>walcz na górze</b>",
@@ -101,7 +100,6 @@ const STRINGS = {
   },
 
   en: {
-    "splash.skip": "click to skip (if you're impatient)",
     "menu.title1": "Yogurt",
     "menu.title2": "Rocks!",
     "menu.note": "grab the yogurts · don't faceplant · <b>brawl at the top</b>",

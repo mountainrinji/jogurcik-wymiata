@@ -1,6 +1,6 @@
 // DOM screens: menu, HUD, shop, game over.
 
-const SCREENS = ["splash", "menu", "howto", "game", "shop", "over"];
+const SCREENS = ["menu", "howto", "game", "shop", "over"];
 
 function showScreen(id) {
   for (const s of SCREENS) document.getElementById(s).classList.toggle("hidden", s !== id);
