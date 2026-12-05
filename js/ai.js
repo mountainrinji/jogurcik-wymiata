@@ -1,21 +1,24 @@
 // Computer player. Walks the staircase chain node by node, collects yogurts,
 // then goes after the opponent. Sometimes misjudges a jump on purpose.
 
-const AI_MISTAKE_CHANCE = 0.12;
 const AI_JUMP_REACH = 200;
 const AI_GROUND_JUMP_REACH = 90; // platforms can be jumped through from below
-const AI_ATTACK_PAUSE_MIN = 0.5;
-const AI_ATTACK_PAUSE_MAX = 1.1;
 const GROUND_PENALTY = 4; // falling costs a yogurt, so the ground is a last resort
-const AI_AIM_ERROR = 12; // degrees; each arrow gets a fresh random error
-
-// Slow at first, faster every level. Below ~0.6 it can't clear the widest gaps.
-const AI_SPEED_START = 0.6;
 const AI_SPEED_PER_LEVEL = 0.1;
-const AI_SPEED_MAX = 1.1;
 
-function aiSpeedForLevel(level) {
-  return Math.min(AI_SPEED_MAX, AI_SPEED_START + AI_SPEED_PER_LEVEL * (level - 1));
+// Chosen in the menu. Speed must stay within 0.6..1.15: slower can't clear the widest
+// gaps, faster sometimes gets stuck bouncing off the lowest step.
+// mistake: chance to misjudge a jump · aimError: degrees, fresh for every arrow
+// pause: seconds between attacks (divided by speed).
+const AI_DIFFICULTIES = {
+  1: { speedStart: 0.6,  speedMax: 1.1,  mistake: 0.12, aimError: 12, pause: [0.5, 1.1] },
+  2: { speedStart: 0.75, speedMax: 1.15, mistake: 0.06, aimError: 7,  pause: [0.35, 0.8] },
+  3: { speedStart: 0.9,  speedMax: 1.15, mistake: 0.02, aimError: 3,  pause: [0.2, 0.5] },
+};
+
+// Slow at first, faster every level.
+function aiSpeedForLevel(level, skill) {
+  return Math.min(skill.speedMax, skill.speedStart + AI_SPEED_PER_LEVEL * (level - 1));
 }
 
 function chainDistance(a, b, len) {
@@ -51,7 +54,7 @@ function aiIntent(ai, opp, level, dt) {
   let wantsAttack = false;
   if (weapon.ranged) {
     if (Math.abs(dxOpp) < 900 && Math.abs(dxOpp) > 40) {
-      if (ai.ai.aimError === undefined) ai.ai.aimError = rand(-AI_AIM_ERROR, AI_AIM_ERROR);
+      if (ai.ai.aimError === undefined) ai.ai.aimError = rand(-ai.skill.aimError, ai.skill.aimError);
       const exact = (Math.atan2(-dyOpp, Math.abs(dxOpp)) * 180) / Math.PI + 4;
       const wanted = clamp(exact + ai.ai.aimError, -AIM_LIMIT, AIM_LIMIT);
       if (ai.aim < wanted - 3) intent.aimUp = true;
@@ -64,8 +67,15 @@ function aiIntent(ai, opp, level, dt) {
   if (wantsAttack && ai.ai.attackWait === 0 && ai.cooldown === 0) {
     intent.face = Math.sign(dxOpp) || ai.facing;
     intent.attack = true;
-    ai.ai.attackWait = rand(AI_ATTACK_PAUSE_MIN, AI_ATTACK_PAUSE_MAX) / ai.speedFactor;
+    ai.ai.attackWait = rand(...ai.skill.pause) / ai.speedFactor;
     ai.ai.aimError = undefined;
+  }
+
+  // Spiderman: web the opponent when they're close, every few seconds
+  ai.ai.webWait = Math.max(0, (ai.ai.webWait ?? rand(1, 3)) - dt);
+  if (ai.webShots > 0 && ai.ai.webWait === 0 && opp.stuck === 0 && Math.hypot(dxOpp, dyOpp) < 450) {
+    intent.web = true;
+    ai.ai.webWait = rand(3, 7) / ai.speedFactor;
   }
 
   // Choose where to go (re-planned a few times per second)
@@ -141,6 +151,6 @@ function aiIntent(ai, opp, level, dt) {
 
   intent.jump = true;
   ai.ai.jumpTarget = p;
-  ai.ai.mistake = Math.random() < AI_MISTAKE_CHANCE;
+  ai.ai.mistake = Math.random() < ai.skill.mistake;
   return intent;
 }

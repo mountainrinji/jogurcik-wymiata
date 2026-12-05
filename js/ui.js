@@ -40,6 +40,8 @@ function renderHudSide(el, player, key) {
   const extras = [];
   if (player.shield) extras.push(t("hud.shield"));
   if (player.superJump) extras.push(t("hud.superJump"));
+  if (player.webShots > 0) extras.push(t("hud.webs", player.webShots));
+  if (player.stuck > 0) extras.push(t("hud.stuck"));
 
   const html = `
     <span class="hud-who">${player.name}</span>
@@ -58,6 +60,7 @@ function renderHudSide(el, player, key) {
 function renderHud(game) {
   renderHudSide(document.getElementById("hud-p1"), game.players[0], "p1");
   renderHudSide(document.getElementById("hud-p2"), game.players[1], "p2");
+  document.querySelector('[data-touch="web"]').classList.toggle("hidden", game.players[0].webShots === 0);
 
   const secs = Math.max(0, Math.ceil(game.timer));
   const timer = document.getElementById("hud-timer");
@@ -66,6 +69,13 @@ function renderHud(game) {
 
   const n = game.level.yogurtsPerSide;
   document.getElementById("hud-level").textContent = t("hud.level", game.level.number, n);
+}
+
+function updateDifficultyUi() {
+  document.querySelectorAll("[data-difficulty]").forEach((el) => {
+    el.classList.toggle("active", Number(el.dataset.difficulty) === game.difficulty);
+  });
+  document.getElementById("difficulty-name").textContent = t(`difficulty.${game.difficulty}`);
 }
 
 function showBanner(text, small = "") {
@@ -85,6 +95,7 @@ function shopBlockReason(player, item) {
   if (item.id === "superJump" && player.superJump) return "owned";
   if (item.id === "heart" && player.lives >= MAX_LIVES) return "max";
   if (item.id === "shield" && player.shield) return "owned";
+  if (item.id === "spider" && player.webShots > 0) return "owned";
   if (player.yogurts < item.price) return "money";
   return null;
 }
@@ -107,6 +118,7 @@ function buyItem(player, item) {
   else if (item.id === "shield") player.shield = true;
   else if (item.id === "heart") player.lives += 1;
   else if (item.id === "superJump") player.superJump = true;
+  else if (item.id === "spider") player.webShots = WEB_SHOTS;
   return true;
 }
 
@@ -168,7 +180,10 @@ function aiShop(player) {
       break;
     }
   }
-  for (const id of ["superJump", "heart", "shield"]) {
+  // The beginner computer only sometimes splurges on Spiderman.
+  const extras = ["superJump", "heart", "shield"];
+  if (game.difficulty >= 2 || Math.random() < 0.5) extras.unshift("spider");
+  for (const id of extras) {
     const item = SHOP_ITEMS.find((i) => i.id === id);
     if (player.yogurts - item.price >= 1 && buyItem(player, item)) bought.push(t(`item.${id}`).toLowerCase());
   }

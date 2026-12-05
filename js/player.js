@@ -12,6 +12,7 @@ class Player {
     this.ownedWeapons = ["fists"]; // bought once, can be swapped for free in the shop
     this.shield = false; // bought in the shop, lasts until the end of the next level
     this.superJump = false;
+    this.webShots = 0; // Spiderman, bought in the shop for the next level only
     this.speedFactor = 1;
 
     this.resetForRound();
@@ -32,6 +33,8 @@ class Player {
     this.cooldown = 0;
     this.invuln = 0;
     this.stun = 0;
+    this.stuck = 0;
+    this.webCooldown = 0;
     this.attackAnim = 0;
     this.walkPhase = 0;
     this.ai = { jumpTarget: null, mistake: false, think: 0, plan: null };
@@ -41,17 +44,21 @@ class Player {
     return WEAPONS[this.weapon];
   }
 
-  // Returns events that happened this step: "fell", "attack".
+  // Returns events that happened this step: "fell", "attack", "web".
   update(dt, intent, level) {
     const events = [];
 
     this.cooldown = Math.max(0, this.cooldown - dt);
+    this.webCooldown = Math.max(0, this.webCooldown - dt);
     this.invuln = Math.max(0, this.invuln - dt);
     this.attackAnim = Math.max(0, this.attackAnim - dt);
 
     const dir = (intent.right ? 1 : 0) - (intent.left ? 1 : 0);
 
-    if (this.stun > 0) {
+    if (this.stuck > 0) {
+      this.stuck = Math.max(0, this.stuck - dt);
+      this.vx = 0;
+    } else if (this.stun > 0) {
       this.stun -= dt;
       this.vx *= Math.max(0, 1 - 3 * dt);
     } else {
@@ -71,6 +78,12 @@ class Player {
         this.cooldown = this.weaponInfo.cooldown;
         this.attackAnim = 0.18;
         events.push("attack");
+      }
+
+      if (intent.web && this.webShots > 0 && this.webCooldown === 0) {
+        this.webShots -= 1;
+        this.webCooldown = WEB_COOLDOWN;
+        events.push("web");
       }
     }
 

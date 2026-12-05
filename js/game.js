@@ -1,8 +1,8 @@
 // Game loop and flow: menu -> rounds -> shop -> next round ... -> game over.
 
 const CONTROLS = [
-  { left: "KeyA", right: "KeyD", jump: "KeyW", aimUp: "Digit1", aimDown: "Digit2", attack: "ShiftLeft" },
-  { left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", aimUp: "Semicolon", aimDown: "Period", attack: "Space" },
+  { left: "KeyA", right: "KeyD", jump: "KeyW", aimUp: "Digit1", aimDown: "Digit2", attack: "ShiftLeft", web: "KeyE" },
+  { left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", aimUp: "Semicolon", aimDown: "Period", attack: "Space", web: "Enter" },
 ];
 
 const GAME_KEYS = new Set(CONTROLS.flatMap((c) => Object.values(c)));
@@ -33,12 +33,20 @@ const game = {
   level: null,
   stateTime: 0,
   arrows: [],
+  webs: [],
   pops: [],
   shopQueue: [],
   timer: ROUND_SECONDS,
   time: 0,
   aiNote: "",
+  difficulty: clamp(Math.round(Number(localStorage.getItem("jw-difficulty")) || 1), 1, 3),
 };
+
+function setDifficulty(d) {
+  game.difficulty = d;
+  localStorage.setItem("jw-difficulty", String(d));
+  updateDifficultyUi();
+}
 
 // ---------- Flow ----------
 
@@ -62,11 +70,15 @@ function startLevel(number) {
   game.level = generateLevel(number);
   game.players.forEach((p) => p.resetForRound());
   game.arrows = [];
+  game.webs = [];
   game.pops = [];
   game.timer = ROUND_SECONDS;
   resetTouch();
   const ai = game.players.find((p) => p.isAI);
-  if (ai) ai.speedFactor = aiSpeedForLevel(number);
+  if (ai) {
+    ai.skill = AI_DIFFICULTIES[game.difficulty];
+    ai.speedFactor = aiSpeedForLevel(number, ai.skill);
+  }
   setState("intro");
   const n = game.level.yogurtsPerSide;
   showBanner(t("banner.level", number), game.aiNote || t("banner.perSide", n));
@@ -82,7 +94,10 @@ function setState(state) {
 
 function endRound(text = t("banner.timeUp")) {
   setState("roundEnd");
-  game.players.forEach((p) => (p.shield = false));
+  game.players.forEach((p) => {
+    p.shield = false;
+    p.webShots = 0;
+  });
   showBanner(text, t("banner.shopSoon"));
 }
 
@@ -139,6 +154,12 @@ document.addEventListener("click", (e) => {
     setLanguage(langBtn.dataset.lang);
     return;
   }
+  const diffBtn = e.target.closest("[data-difficulty]");
+  if (diffBtn) {
+    diffBtn.blur();
+    setDifficulty(Number(diffBtn.dataset.difficulty));
+    return;
+  }
   const btn = e.target.closest("[data-action]");
   if (!btn) return;
   btn.blur();
@@ -160,11 +181,14 @@ function addPop(x, y, text, color, size) {
 
 function hit(attacker, target, damage) {
   if (target.invuln > 0 || game.state !== "play") return;
-  const dir = Math.sign(target.x - attacker.x) || attacker.facing;
-  target.vx = dir * 380;
-  target.vy = -280;
-  target.standing = null;
-  target.stun = 0.22;
+  // A webbed player stays glued in place (no knockback) until the web wears off.
+  if (target.stuck === 0) {
+    const dir = Math.sign(target.x - attacker.x) || attacker.facing;
+    target.vx = dir * 380;
+    target.vy = -280;
+    target.standing = null;
+    target.stun = 0.22;
+  }
   target.invuln = 0.35;
 
   const dealt = target.shield ? damage * (1 - SHIELD_REDUCTION) : damage;
@@ -196,6 +220,32 @@ function attack(player, opp) {
   if (inFront && Math.abs(dx) <= w.range && dy < 60) hit(player, opp, w.damage);
 }
 
+function shootWeb(player, opp) {
+  game.webs.push({ x: player.handX, y: player.handY, fromX: player.handX, fromY: player.handY, owner: player, target: opp, color: player.color });
+}
+
+// Webs fly straight at the target's chest, so they always hit.
+function updateWebs(dt) {
+  for (const w of game.webs) {
+    const tx = w.target.x;
+    const ty = w.target.y - PLAYER_H / 2;
+    const d = Math.hypot(tx - w.x, ty - w.y);
+    const move = WEB_SPEED * dt;
+    if (d <= move + 20) {
+      w.done = true;
+      w.target.stuck = WEB_STICK_SECONDS;
+      w.target.vx = 0;
+      addPop(w.target.x, w.target.y - PLAYER_H - 40, t("pop.stuck"), w.color, 26);
+      continue;
+    }
+    w.x += ((tx - w.x) / d) * move;
+    w.y += ((ty - w.y) / d) * move;
+    w.fromX = w.owner.handX;
+    w.fromY = w.owner.handY;
+  }
+  game.webs = game.webs.filter((w) => !w.done);
+}
+
 function step(dt) {
   const [p1, p2] = game.players;
   // Alone against the computer you play with the arrow-key set.
@@ -210,6 +260,7 @@ function step(dt) {
     const opp = game.players[1 - i];
     const events = p.update(dt, intents[i], game.level);
     if (events.includes("attack")) attack(p, opp);
+    if (events.includes("web")) shootWeb(p, opp);
     if (events.includes("fell")) {
       if (p.yogurts > 0) {
         p.yogurts -= 1;
@@ -240,6 +291,7 @@ function step(dt) {
     if (a.x < -100 || a.x > WORLD_W + 100 || a.y > 50) a.done = true;
   }
   game.arrows = game.arrows.filter((a) => !a.done);
+  updateWebs(dt);
 }
 
 function update(dt) {
@@ -305,6 +357,7 @@ function render() {
   level.platforms.forEach((p) => drawPlatform(ctx, p));
   level.yogurts.forEach((y) => !y.taken && drawYogurt(ctx, y, game.time));
   game.arrows.forEach((a) => drawArrow(ctx, a));
+  game.webs.forEach((w) => drawWebShot(ctx, w, game.time));
   game.players.forEach((p) => drawPlayer(ctx, p));
   game.pops.forEach((p) => drawPop(ctx, p));
 

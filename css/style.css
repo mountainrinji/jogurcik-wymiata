@@ -156,6 +156,42 @@ button { font-family: inherit; }
 .menu-buttons .btn:nth-child(2) { transform: rotate(1deg); }
 .menu-buttons .btn:nth-child(3) { transform: rotate(-0.5deg); font-size: 1.3em; }
 
+.menu-buttons .difficulty {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 1.2em;
+  color: var(--pen-light);
+  transform: rotate(-1deg);
+}
+
+.difficulty button {
+  font: inherit;
+  width: 1.8em;
+  height: 1.8em;
+  color: var(--pen-light);
+  background: transparent;
+  border: 2px solid var(--pen-light);
+  border-radius: 40% 55% 45% 60% / 60% 45% 55% 40%;
+  cursor: pointer;
+}
+
+.difficulty button:hover { color: var(--pen); border-color: var(--pen); }
+
+.difficulty button.active {
+  color: var(--pen);
+  background: var(--marker);
+  border-color: var(--red-pen);
+  border-width: 2.5px;
+  font-weight: bold;
+}
+
+.difficulty small {
+  margin-left: 0.4em;
+  font-size: 0.85em;
+  color: var(--red-pen);
+}
+
 .menu-drawing {
   position: absolute;
   right: 2em;
@@ -575,6 +611,13 @@ body.touch { touch-action: manipulation; -webkit-user-select: none; -webkit-touc
   color: var(--red-pen);
   border-color: var(--red-pen);
   margin-bottom: 8vmin;
+}
+
+.touch-btn.web {
+  width: 14vmin;
+  height: 14vmin;
+  font-size: 6vmin;
+  margin-bottom: 16vmin;
 }
 
 .touch-btn.pressed {

@@ -4,7 +4,7 @@
 const IS_TOUCH = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
 const TOUCH_AIM_PER_PX = 0.5; // degrees of aim per pixel of finger movement
 
-const touch = { left: false, right: false, jump: false, attack: false, aiming: false, fireQueued: false };
+const touch = { left: false, right: false, jump: false, web: false, attack: false, aiming: false, fireQueued: false };
 
 function resetTouch() {
   for (const k of Object.keys(touch)) touch[k] = false;
@@ -12,7 +12,7 @@ function resetTouch() {
 }
 
 function touchIntent(player) {
-  const intent = { left: touch.left, right: touch.right, jump: touch.jump, attack: touch.attack };
+  const intent = { left: touch.left, right: touch.right, jump: touch.jump, web: touch.web, attack: touch.attack };
   if (touch.fireQueued && player.cooldown === 0) {
     intent.attack = true;
     touch.fireQueued = false;

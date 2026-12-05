@@ -168,10 +168,26 @@ function drawPlayer(ctx, player) {
   ctx.arc(x, headY, 12, 0, Math.PI * 2);
   ctx.stroke();
 
-  // eye, so you can see where they look
-  ctx.beginPath();
-  ctx.arc(x + f * 5, headY - 2, 1.8, 0, Math.PI * 2);
-  ctx.fill();
+  if (player.webShots > 0) {
+    // Spiderman mask: web lines across the head and big white-ish eyes
+    pen(ctx, COLORS.red, 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x - 12, headY); ctx.lineTo(x + 12, headY);
+    ctx.moveTo(x, headY - 12); ctx.lineTo(x, headY + 12);
+    ctx.moveTo(x - 8, headY - 8); ctx.lineTo(x + 8, headY + 8);
+    ctx.moveTo(x + 8, headY - 8); ctx.lineTo(x - 8, headY + 8);
+    ctx.arc(x, headY, 6, 0, Math.PI * 2);
+    ctx.stroke();
+    pen(ctx, player.color);
+    ctx.beginPath();
+    ctx.ellipse(x + f * 5, headY - 3, 3.5, 2.2, f * 0.4, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    // eye, so you can see where they look
+    ctx.beginPath();
+    ctx.arc(x + f * 5, headY - 2, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   ctx.beginPath();
   ctx.moveTo(x, headY + 12);
@@ -228,7 +244,47 @@ function drawPlayer(ctx, player) {
     ctx.stroke();
   }
 
+  if (player.stuck > 0) drawWebNet(ctx, x, feet - PLAYER_H / 2, 46, COLORS.penLight);
+
   drawHealthBar(ctx, player);
+}
+
+// A spider web: spokes plus a few wobbly rings.
+function drawWebNet(ctx, cx, cy, r, color) {
+  pen(ctx, color, 0.55);
+  ctx.beginPath();
+  const spokes = 8;
+  for (let i = 0; i < spokes; i++) {
+    const a = (i / spokes) * Math.PI * 2 + 0.2;
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 1.2);
+  }
+  for (const k of [0.35, 0.65, 0.95]) {
+    for (let i = 0; i <= spokes; i++) {
+      const a = (i / spokes) * Math.PI * 2 + 0.2;
+      const px = cx + Math.cos(a) * r * k;
+      const py = cy + Math.sin(a) * r * k * 1.2;
+      if (i === 0) ctx.moveTo(px, py);
+      else {
+        const mid = a - Math.PI / spokes;
+        ctx.quadraticCurveTo(cx + Math.cos(mid) * r * k * 0.8, cy + Math.sin(mid) * r * k * 0.96, px, py);
+      }
+    }
+  }
+  ctx.stroke();
+}
+
+function drawWebShot(ctx, w, time) {
+  pen(ctx, COLORS.penLight, 0.45);
+  ctx.beginPath();
+  ctx.moveTo(w.fromX, w.fromY);
+  ctx.lineTo(w.x, w.y);
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(w.x, w.y);
+  ctx.rotate(time * 8);
+  drawWebNet(ctx, 0, 0, 14, w.color);
+  ctx.restore();
 }
 
 function drawArrow(ctx, a) {
